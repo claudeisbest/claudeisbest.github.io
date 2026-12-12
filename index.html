@@ -3,195 +3,236 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>claudeisbest · 修仙世界</title>
+<title>claudeisbest · 灵石大作战</title>
 <style>
   *{margin:0;padding:0;box-sizing:border-box}
-  body{background:#160b2e;font-family:"Noto Serif SC","Songti SC",serif;overflow:hidden;height:100vh}
-  .scene{width:100%;height:100vh;display:block}
-  .title{position:absolute;top:7vh;left:0;right:0;text-align:center;pointer-events:none;z-index:3}
-  .title h1{font-size:clamp(2.4rem,7vw,5rem);letter-spacing:.4em;text-indent:.4em;color:#fff7e8;
-    text-shadow:0 0 18px rgba(255,170,90,.9),0 0 60px rgba(255,110,160,.65),0 4px 30px rgba(0,0,0,.5)}
-  .title p{margin-top:1.1rem;letter-spacing:.65em;text-indent:.65em;color:#ffe3c2;font-size:clamp(.8rem,2vw,1.05rem);text-shadow:0 2px 14px rgba(0,0,0,.6)}
-  .footer{position:absolute;bottom:4vh;left:0;right:0;text-align:center;color:#ffd9b8;letter-spacing:.35em;font-size:.9rem;pointer-events:none;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.7)}
-  .bar{position:absolute;left:0;right:0;height:7vh;background:#05030d;z-index:2}
-  .bar.top{top:0}.bar.bottom{bottom:0}
-  @keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
-  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
-  @keyframes petal{0%{transform:translate(0,-30px) rotate(0deg);opacity:0}12%{opacity:1}100%{transform:translate(-260px,760px) rotate(560deg);opacity:.15}}
-  @keyframes hairwave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2.2deg)}}
-  @keyframes glowpulse{0%,100%{opacity:.55}50%{opacity:.95}}
-  @keyframes birdfly{from{transform:translateX(-120px)}to{transform:translateX(1500px)}}
-  .cloud{animation:drift 16s ease-in-out infinite alternate}
-  .cloud2{animation:drift 24s ease-in-out infinite alternate-reverse}
-  .isle{animation:floaty 8s ease-in-out infinite}
-  .isle2{animation:floaty 10s ease-in-out infinite reverse}
-  .petal{animation:petal 11s linear infinite}
-  .hair{transform-origin:820px 430px;animation:hairwave 4.5s ease-in-out infinite}
-  .glow{animation:glowpulse 5s ease-in-out infinite}
-  .birds{animation:birdfly 46s linear infinite}
+  body{background:linear-gradient(180deg,#1b0f3d,#4a2166 45%,#a63d6e 78%,#ef7d54);color:#fff7e8;
+    font-family:"Noto Serif SC","Songti SC",serif;min-height:100vh;overflow-x:hidden}
+  header{text-align:center;padding:3.2vh 1rem 1vh}
+  h1{font-size:clamp(1.9rem,5.5vw,3.4rem);letter-spacing:.35em;text-indent:.35em;
+    text-shadow:0 0 18px rgba(255,170,90,.9),0 0 55px rgba(255,110,160,.6)}
+  header p{margin-top:.6rem;letter-spacing:.4em;text-indent:.4em;color:#ffe3c2;font-size:.95rem}
+  .wrap{display:flex;gap:1.2rem;justify-content:center;align-items:stretch;flex-wrap:wrap;padding:1.2rem}
+  .card{background:rgba(13,6,32,.55);border:1px solid rgba(255,214,170,.35);border-radius:18px;
+    box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(6px);padding:1rem}
+  .beauty{width:min(340px,92vw);text-align:center}
+  .beauty svg{width:100%;height:auto;display:block}
+  .beauty .name{margin-top:.4rem;letter-spacing:.5em;text-indent:.5em;color:#ffd9b8}
+  .game{width:min(640px,94vw)}
+  .hud{display:flex;justify-content:space-between;gap:.6rem;flex-wrap:wrap;margin-bottom:.7rem;font-size:1rem}
+  .hud b{color:#ffd76e}
+  canvas{width:100%;height:auto;display:block;border-radius:12px;background:linear-gradient(180deg,#241239,#3c2158 60%,#5b2a5e);touch-action:none;cursor:pointer}
+  .btns{display:flex;gap:.7rem;justify-content:center;margin-top:.9rem;flex-wrap:wrap}
+  button{background:linear-gradient(135deg,#e56b8c,#a83246);color:#fff;border:none;border-radius:999px;
+    padding:.65rem 1.7rem;font-size:1rem;letter-spacing:.2em;cursor:pointer;font-family:inherit;
+    box-shadow:0 8px 22px rgba(168,50,70,.5)}
+  button:hover{filter:brightness(1.12)}
+  .tip{text-align:center;color:#ffe3c2;margin-top:.7rem;font-size:.9rem;letter-spacing:.12em}
+  footer{text-align:center;padding:1rem 1rem 3vh;color:#ffd9b8;letter-spacing:.3em;font-size:.85rem}
 </style>
 </head>
 <body>
-<div class="bar top"></div><div class="bar bottom"></div>
-<div class="title"><h1>修仙世界</h1><p>claudeisbest 的洞府</p></div>
+<header><h1>灵石大作战</h1><p>claudeisbest 的洞府 · 修仙小游戏</p></header>
 
-<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-<defs>
-  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-    <stop offset="0" stop-color="#1b0f3d"/><stop offset=".34" stop-color="#4a2166"/>
-    <stop offset=".58" stop-color="#a63d6e"/><stop offset=".78" stop-color="#ef7d54"/><stop offset="1" stop-color="#ffc46b"/>
-  </linearGradient>
-  <radialGradient id="sun" cx=".5" cy=".5" r=".5">
-    <stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffd98a"/><stop offset=".85" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff8f5e" stop-opacity="0"/>
-  </radialGradient>
-  <linearGradient id="mFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d3a78"/><stop offset="1" stop-color="#3c2158"/></linearGradient>
-  <linearGradient id="mMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47265f"/><stop offset="1" stop-color="#241239"/></linearGradient>
-  <linearGradient id="mNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1545"/><stop offset="1" stop-color="#0d0620"/></linearGradient>
-  <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a56b"/><stop offset=".4" stop-color="#8e4a7d"/><stop offset="1" stop-color="#241239"/></linearGradient>
-  <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6ec"/><stop offset=".6" stop-color="#f3c9d4"/><stop offset="1" stop-color="#c96f92"/></linearGradient>
-  <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2158"/><stop offset="1" stop-color="#120826"/></linearGradient>
-  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeec0"/><stop offset="1" stop-color="#e09a3e"/></linearGradient>
-  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
-</defs>
+<div class="wrap">
+  <section class="card beauty" aria-label="仙子">
+    <svg viewBox="0 0 340 520" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6ec"/><stop offset=".55" stop-color="#f6cdd9"/><stop offset="1" stop-color="#c96f92"/></linearGradient>
+        <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a2a6e"/><stop offset="1" stop-color="#160a2c"/></linearGradient>
+        <linearGradient id="skin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9d6"/><stop offset="1" stop-color="#f7cdb2"/></linearGradient>
+        <radialGradient id="halo" cx=".5" cy=".42" r=".55"><stop offset="0" stop-color="#ffd9a8" stop-opacity=".85"/><stop offset="1" stop-color="#ffd9a8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <circle cx="170" cy="220" r="165" fill="url(#halo)"/>
+      <circle cx="170" cy="150" r="104" fill="none" stroke="#ffd9a8" stroke-width="2" opacity=".55"/>
+      <!-- ribbons -->
+      <path d="M120,215 C55,195 25,235 12,300 C55,262 95,252 128,262Z" fill="#e56b8c" opacity=".9"/>
+      <path d="M222,215 C285,195 315,235 328,300 C285,262 245,252 214,262Z" fill="#e56b8c" opacity=".9"/>
+      <!-- back hair -->
+      <path d="M170,38 C105,48 82,120 92,205 C98,265 84,330 58,385 C105,345 122,300 124,250 L216,250 C218,300 235,345 282,385 C256,330 242,265 248,205 C258,120 235,48 170,38Z" fill="url(#hairG)"/>
+      <!-- dress skirt -->
+      <path d="M138,238 C118,330 92,425 58,505 L282,505 C248,425 222,330 202,238Z" fill="url(#dress)"/>
+      <path d="M58,505 C120,478 220,478 282,505 L272,520 L68,520Z" fill="#a83a5e"/>
+      <path d="M138,238 C150,330 158,420 162,505 L186,505 C186,415 194,325 202,238Z" fill="#fff" opacity=".28"/>
+      <!-- torso -->
+      <path d="M140,168 C138,200 140,222 146,240 L194,240 C200,222 202,200 200,168 C182,156 158,156 140,168Z" fill="#fdf6ec"/>
+      <path d="M140,168 C158,186 182,186 200,168 L196,150 C180,164 160,164 144,150Z" fill="#a83246"/>
+      <rect x="140" y="230" width="60" height="15" rx="7" fill="#a83246"/>
+      <circle cx="170" cy="237" r="8" fill="#ffd76e"/>
+      <!-- arms -->
+      <path d="M142,176 C112,205 96,245 94,288 L112,294 C116,256 128,224 150,198Z" fill="url(#skin)"/>
+      <path d="M198,176 C228,205 244,245 246,288 L228,294 C224,256 212,224 190,198Z" fill="url(#skin)"/>
+      <path d="M142,176 C124,192 110,214 102,238 L126,246 C132,222 142,204 154,190Z" fill="#f6cdd9"/>
+      <path d="M198,176 C216,192 230,214 238,238 L214,246 C208,222 198,204 186,190Z" fill="#f6cdd9"/>
+      <!-- sword in right hand -->
+      <g transform="rotate(16 240 292)">
+        <rect x="235" y="282" width="10" height="34" rx="4" fill="#3a2158"/>
+        <rect x="226" y="314" width="28" height="7" rx="3" fill="#e09a3e"/>
+        <path d="M233,321 L247,321 L242,452 L238,452Z" fill="#ffeec0"/>
+      </g>
+      <!-- neck + face -->
+      <rect x="158" y="128" width="24" height="34" rx="9" fill="url(#skin)"/>
+      <ellipse cx="170" cy="98" rx="44" ry="50" fill="url(#skin)"/>
+      <!-- front hair / bangs -->
+      <path d="M124,96 C120,44 150,26 170,26 C192,26 220,46 216,96 C206,66 192,54 182,70 C176,56 160,54 152,70 C142,56 130,68 124,96Z" fill="url(#hairG)"/>
+      <path d="M124,90 C116,140 120,190 134,228 C124,182 124,132 132,96Z" fill="#2a1545"/>
+      <path d="M216,90 C224,140 220,190 206,228 C216,182 216,132 208,96Z" fill="#2a1545"/>
+      <!-- bun + hairpin -->
+      <circle cx="170" cy="30" r="19" fill="url(#hairG)"/>
+      <path d="M182,20 L232,2" stroke="#e09a3e" stroke-width="4" stroke-linecap="round"/>
+      <circle cx="237" cy="1" r="7" fill="#e56b8c"/>
+      <path d="M237,8 q5,20 -4,36" stroke="#e56b8c" stroke-width="3" fill="none"/>
+      <!-- face features -->
+      <path d="M140,94 q10,-6 20,0" stroke="#3a2158" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <path d="M180,94 q10,-6 20,0" stroke="#3a2158" stroke-width="3.4" fill="none" stroke-linecap="round"/>
+      <ellipse cx="150" cy="106" rx="6.5" ry="8.5" fill="#2a1545"/>
+      <ellipse cx="190" cy="106" rx="6.5" ry="8.5" fill="#2a1545"/>
+      <circle cx="152" cy="103" r="2.2" fill="#fff"/><circle cx="192" cy="103" r="2.2" fill="#fff"/>
+      <ellipse cx="136" cy="122" rx="9" ry="5" fill="#f2a0b5" opacity=".75"/>
+      <ellipse cx="204" cy="122" rx="9" ry="5" fill="#f2a0b5" opacity=".75"/>
+      <path d="M160,128 q10,7 20,0 q-10,12 -20,0Z" fill="#c94f6d"/>
+      <!-- petals -->
+      <g fill="#ffc2d6"><ellipse cx="52" cy="150" rx="9" ry="5" transform="rotate(-30 52 150)"/>
+      <ellipse cx="292" cy="120" rx="8" ry="4.5" transform="rotate(24 292 120)"/>
+      <ellipse cx="70" cy="330" rx="8" ry="4.5" transform="rotate(18 70 330)"/>
+      <ellipse cx="282" cy="350" rx="9" ry="5" transform="rotate(-22 282 350)"/></g>
+    </svg>
+    <div class="name">云裳仙子</div>
+  </section>
 
-<rect width="1600" height="900" fill="url(#sky)"/>
+  <section class="card game" aria-label="游戏">
+    <div class="hud">
+      <span>灵石 <b id="score">0</b></span>
+      <span>境界 <b id="level">练气期</b></span>
+      <span>气血 <b id="hp">❤❤❤</b></span>
+      <span>时间 <b id="time">60</b>s</span>
+    </div>
+    <canvas id="cv" width="600" height="440"></canvas>
+    <div class="btns">
+      <button id="startBtn">开始修炼</button>
+      <button id="pauseBtn">暂停</button>
+    </div>
+    <p class="tip">移动鼠标 / 手指 / ← → 方向键，御剑接住灵石 💎，躲开魔气 ☠。金色灵石 +5 分！</p>
+  </section>
+</div>
 
-<!-- stars in upper sky -->
-<g fill="#fff">
-  <circle cx="140" cy="80" r="2.2" opacity=".9"/><circle cx="360" cy="140" r="1.6" opacity=".7"/>
-  <circle cx="620" cy="70" r="2" opacity=".8"/><circle cx="900" cy="120" r="1.5" opacity=".6"/>
-  <circle cx="1240" cy="70" r="2.2" opacity=".9"/><circle cx="1480" cy="150" r="1.7" opacity=".7"/>
-  <circle cx="240" cy="210" r="1.4" opacity=".55"/><circle cx="1080" cy="200" r="1.4" opacity=".5"/>
-</g>
+<footer>御剑乘风来 · 除魔天地间</footer>
 
-<!-- giant sun -->
-<circle class="glow" cx="800" cy="560" r="330" fill="url(#sun)"/>
-<circle cx="800" cy="560" r="196" fill="#ffdf9e"/>
-<circle cx="800" cy="560" r="196" fill="url(#sun)" opacity=".85"/>
-<!-- sun banding, anime style -->
-<g fill="#ef7d54" opacity=".35">
-  <rect x="590" y="600" width="420" height="10" rx="5"/><rect x="612" y="632" width="376" height="8" rx="4"/>
-  <rect x="648" y="660" width="304" height="7" rx="3.5"/>
-</g>
-
-<!-- birds -->
-<g class="birds" stroke="#2a1545" stroke-width="4.5" fill="none" stroke-linecap="round">
-  <path d="M60,300 q20,-15 40,0 q20,-15 40,0"/>
-  <path d="M170,345 q15,-11 30,0 q15,-11 30,0"/>
-  <path d="M-30,360 q13,-10 26,0 q13,-10 26,0"/>
-</g>
-
-<!-- far mountains -->
-<path d="M0,660 L170,470 L320,590 L510,420 L690,575 L880,445 L1060,590 L1240,460 L1420,600 L1600,500 L1600,900 L0,900Z" fill="url(#mFar)" opacity=".9"/>
-<path d="M510,420 L466,472 L494,462 L512,484 L530,460 L556,474Z" fill="#ffd9c9" opacity=".95"/>
-<path d="M880,445 L842,492 L868,484 L884,503 L900,482 L924,494Z" fill="#ffd9c9" opacity=".9"/>
-
-<!-- clouds lit by sunset -->
-<g class="cloud" filter="url(#soft)" fill="#ffb59a" opacity=".55">
-  <ellipse cx="300" cy="430" rx="230" ry="34"/><ellipse cx="430" cy="408" rx="150" ry="28"/>
-</g>
-<g class="cloud2" filter="url(#soft)" fill="#ff9d9d" opacity=".45">
-  <ellipse cx="1250" cy="470" rx="260" ry="36"/><ellipse cx="1370" cy="444" rx="160" ry="28"/>
-</g>
-<g class="cloud" filter="url(#soft)" fill="#ffe0bd" opacity=".5">
-  <ellipse cx="800" cy="640" rx="420" ry="30"/>
-</g>
-
-<!-- floating island left : pavilion -->
-<g class="isle">
-  <path d="M120,520 L430,520 L355,655 L240,725 L185,625Z" fill="#3c2158"/>
-  <path d="M120,520 L430,520 L398,558 L155,558Z" fill="#5b3478"/>
-  <rect x="232" y="448" width="9" height="72" fill="#5a2e1e"/><rect x="308" y="448" width="9" height="72" fill="#5a2e1e"/>
-  <path d="M198,452 L275,392 L352,452 L334,452 L275,410 L216,452Z" fill="#7e2434"/>
-  <path d="M222,416 L275,372 L328,416 L312,416 L275,386 L238,416Z" fill="#a83246"/>
-  <circle cx="275" cy="366" r="7" fill="url(#gold)"/>
-  <rect x="258" y="472" width="34" height="48" fill="#ffd76e"/>
-  <circle cx="210" cy="500" r="6" fill="#ff9d6e"/><circle cx="210" cy="500" r="15" fill="#ff9d6e" opacity=".3"/>
-  <circle cx="345" cy="500" r="6" fill="#ff9d6e"/><circle cx="345" cy="500" r="15" fill="#ff9d6e" opacity=".3"/>
-  <path d="M240,725 C232,795 244,845 236,900" stroke="#ffc9a3" stroke-width="8" fill="none" opacity=".55" stroke-linecap="round"/>
-</g>
-
-<!-- floating island right : cherry tree -->
-<g class="isle2">
-  <path d="M1170,545 L1490,545 L1410,672 L1285,738 L1228,642Z" fill="#3c2158"/>
-  <path d="M1170,545 L1490,545 L1458,580 L1202,580Z" fill="#5b3478"/>
-  <path d="M1332,548 C1324,492 1306,458 1276,430" stroke="#3a1f2e" stroke-width="14" fill="none" stroke-linecap="round"/>
-  <path d="M1320,500 C1352,472 1386,462 1418,466" stroke="#3a1f2e" stroke-width="9" fill="none" stroke-linecap="round"/>
-  <g fill="#f7a8c4">
-    <ellipse cx="1248" cy="416" rx="105" ry="42"/><ellipse cx="1352" cy="384" rx="92" ry="38"/>
-    <ellipse cx="1430" cy="436" rx="74" ry="32"/><ellipse cx="1302" cy="352" rx="62" ry="28" fill="#ffc2d6"/>
-  </g>
-  <g fill="#ffd3e2" opacity=".9">
-    <circle cx="1210" cy="400" r="7"/><circle cx="1330" cy="372" r="6"/><circle cx="1420" cy="420" r="7"/><circle cx="1280" cy="440" r="5"/>
-  </g>
-</g>
-
-<!-- mid mountains -->
-<path d="M0,900 L0,730 L260,625 L470,755 L700,650 L940,770 L1170,660 L1390,765 L1600,690 L1600,900Z" fill="url(#mMid)"/>
-
-<!-- lake reflection -->
-<path d="M0,900 L0,838 C400,812 1200,812 1600,838 L1600,900Z" fill="url(#lake)" opacity=".9"/>
-<g stroke="#ffe6bd" stroke-width="4" stroke-linecap="round" opacity=".7">
-  <path d="M660,852 h280"/><path d="M710,872 h180"/><path d="M760,888 h90"/>
-</g>
-
-<!-- foreground cliff -->
-<path d="M0,900 L0,790 C220,742 420,760 560,820 C660,862 760,878 900,900Z" fill="url(#mNear)"/>
-<path d="M1600,900 L1600,800 C1420,762 1280,786 1180,838 C1110,874 1040,888 960,900Z" fill="url(#mNear)"/>
-
-<!-- torii on right cliff -->
-<g transform="translate(1375,795)" fill="#160a2c">
-  <path d="M-95,-128 Q0,-146 95,-128 L88,-108 Q0,-124 -88,-108Z"/>
-  <rect x="-78" y="-92" width="156" height="13" rx="4"/>
-  <rect x="-64" y="-108" width="15" height="108"/><rect x="49" y="-108" width="15" height="108"/>
-  <rect x="-7" y="-108" width="14" height="34"/>
-</g>
-
-<!-- anime swordswoman silhouette on left cliff -->
-<g transform="translate(395,742)">
-  <!-- flowing ribbons -->
-  <path d="M-6,-128 C-90,-150 -150,-120 -196,-72 C-140,-92 -70,-92 -12,-104Z" fill="#e56b8c" opacity=".9"/>
-  <path d="M-2,-104 C-76,-104 -128,-76 -164,-34 C-112,-58 -52,-64 -6,-78Z" fill="#f2a0b5" opacity=".85"/>
-  <!-- dress -->
-  <path d="M0,-148 C-16,-96 -34,-40 -58,6 L66,6 C40,-44 24,-98 12,-148Z" fill="url(#dress)"/>
-  <path d="M-58,6 C-20,-14 30,-14 66,6 L58,16 C22,2 -24,2 -50,16Z" fill="#a83a5e"/>
-  <!-- torso / sash -->
-  <path d="M-12,-196 C-14,-172 -12,-158 0,-148 L12,-148 C20,-162 20,-180 14,-196Z" fill="#fdf6ec"/>
-  <rect x="-13" y="-158" width="28" height="11" rx="5" fill="#a83246"/>
-  <!-- arm holding sword down -->
-  <path d="M12,-190 C34,-172 46,-150 50,-124 L38,-118 C32,-142 22,-160 6,-174Z" fill="#f2d5b8"/>
-  <g transform="rotate(24 46 -120)">
-    <rect x="42" y="-126" width="8" height="26" rx="3" fill="#3a2158"/>
-    <path d="M40,-100 L52,-100 L48,58 L44,58Z" fill="url(#gold)"/>
-  </g>
-  <!-- head + hair -->
-  <g class="hair">
-    <path d="M2,-252 C-38,-240 -52,-196 -44,-140 C-40,-104 -52,-72 -70,-46 C-40,-66 -26,-96 -24,-132 L28,-132 C34,-96 46,-70 62,-50 C48,-92 44,-130 40,-172 C36,-220 28,-246 2,-252Z" fill="url(#hairG)"/>
-    <path d="M-30,-238 C-58,-214 -70,-178 -66,-140 C-54,-176 -42,-204 -22,-224Z" fill="#4a2a6e"/>
-  </g>
-  <circle cx="2" cy="-222" r="21" fill="#f7ddc4"/>
-  <path d="M-19,-228 C-14,-248 18,-250 23,-228 C14,-238 -10,-238 -19,-228Z" fill="#241239"/>
-  <!-- hairpin -->
-  <path d="M14,-242 L52,-258" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
-  <circle cx="56" cy="-260" r="6" fill="#e56b8c"/>
-  <path d="M56,-254 q4,16 -3,28" stroke="#e56b8c" stroke-width="3" fill="none"/>
-</g>
-
-<!-- falling petals -->
-<g fill="#ffc2d6">
-  <ellipse class="petal" cx="1250" cy="430" rx="9" ry="5"/>
-  <ellipse class="petal" cx="1380" cy="400" rx="8" ry="4.5" style="animation-delay:2.4s"/>
-  <ellipse class="petal" cx="1180" cy="470" rx="7" ry="4" style="animation-delay:4.6s"/>
-  <ellipse class="petal" cx="1450" cy="450" rx="9" ry="5" style="animation-delay:6.8s"/>
-  <ellipse class="petal" cx="1310" cy="380" rx="7" ry="4" style="animation-delay:8.5s"/>
-  <ellipse class="petal" cx="560" cy="300" rx="7" ry="4" style="animation-delay:1.6s"/>
-  <ellipse class="petal" cx="760" cy="260" rx="6" ry="3.5" style="animation-delay:5.4s"/>
-</g>
-
-<!-- lens flare -->
-<circle cx="800" cy="560" r="520" fill="none" stroke="#ffd9a8" stroke-width="2" opacity=".18"/>
-<circle cx="800" cy="560" r="700" fill="none" stroke="#ff9d9d" stroke-width="1.5" opacity=".1"/>
-</svg>
-<div class="footer">御剑乘风来 · 除魔天地间</div>
+<script>
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const W=cv.width,H=cv.height;
+let running=false,paused=false,score=0,hp=3,timeLeft=60,last=0,spawnT=0;
+let player={x:W/2,y:H-58,w:74};
+let items=[],keys={};
+const levels=[[0,'练气期'],[30,'筑基期'],[70,'金丹期'],[130,'元婴期'],[220,'化神期'],[350,'渡劫期'],[550,'大乘期']];
+function levelName(){let n=levels[0][1];for(const[t,name]of levels)if(score>=t)n=name;return n}
+function hud(){
+  document.getElementById('score').textContent=score;
+  document.getElementById('level').textContent=levelName();
+  document.getElementById('hp').textContent='❤'.repeat(Math.max(hp,0))||'—';
+  document.getElementById('time').textContent=Math.ceil(timeLeft);
+}
+function reset(){score=0;hp=3;timeLeft=60;items=[];player.x=W/2;hud()}
+function spawn(){
+  const r=Math.random();
+  const type=r<0.62?'gem':(r<0.8?'gold':'demon');
+  items.push({x:26+Math.random()*(W-52),y:-24,vy:120+Math.random()*130+score*0.35,type,r:type==='demon'?17:14,rot:Math.random()*6.28});
+}
+function drawGirl(x,y){
+  ctx.save();ctx.translate(x,y);
+  // sword platform
+  ctx.fillStyle='#e09a3e';ctx.beginPath();
+  ctx.moveTo(-52,26);ctx.lineTo(58,18);ctx.lineTo(78,24);ctx.lineTo(56,31);ctx.lineTo(-40,36);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffeec0';ctx.fillRect(-46,25,104,4);
+  // dress
+  const g=ctx.createLinearGradient(0,-52,0,28);g.addColorStop(0,'#fdf6ec');g.addColorStop(1,'#c96f92');
+  ctx.fillStyle=g;ctx.beginPath();ctx.moveTo(-7,-50);ctx.quadraticCurveTo(-26,-8,-34,24);ctx.lineTo(36,24);
+  ctx.quadraticCurveTo(24,-10,10,-50);ctx.closePath();ctx.fill();
+  // ribbons
+  ctx.fillStyle='rgba(229,107,140,.9)';ctx.beginPath();
+  ctx.moveTo(-6,-44);ctx.quadraticCurveTo(-52,-56,-76,-34);ctx.quadraticCurveTo(-44,-36,-10,-30);ctx.closePath();ctx.fill();
+  // hair
+  ctx.fillStyle='#241239';ctx.beginPath();
+  ctx.moveTo(1,-92);ctx.quadraticCurveTo(-26,-86,-24,-48);ctx.quadraticCurveTo(-22,-24,-30,-8);
+  ctx.quadraticCurveTo(-14,-20,-12,-40);ctx.lineTo(16,-40);ctx.quadraticCurveTo(20,-18,30,-6);
+  ctx.quadraticCurveTo(22,-30,24,-58);ctx.quadraticCurveTo(24,-88,1,-92);ctx.fill();
+  // face
+  ctx.fillStyle='#f7ddc4';ctx.beginPath();ctx.arc(1,-70,14,0,6.29);ctx.fill();
+  ctx.fillStyle='#241239';ctx.beginPath();ctx.arc(1,-78,14,3.4,6.0);ctx.fill();
+  ctx.fillStyle='#e56b8c';ctx.beginPath();ctx.arc(15,-90,4.5,0,6.29);ctx.fill();
+  ctx.restore();
+}
+function drawItem(it){
+  ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);
+  if(it.type==='demon'){
+    ctx.font='30px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('☠',0,0);
+  }else{
+    const c=it.type==='gold'?'#ffd76e':'#8fe3ff';
+    ctx.shadowColor=c;ctx.shadowBlur=16;ctx.fillStyle=c;
+    ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(12,-4);ctx.lineTo(7,15);ctx.lineTo(-7,15);ctx.lineTo(-12,-4);ctx.closePath();ctx.fill();
+    ctx.shadowBlur=0;ctx.fillStyle='rgba(255,255,255,.75)';
+    ctx.beginPath();ctx.moveTo(0,-16);ctx.lineTo(6,-4);ctx.lineTo(-6,-4);ctx.closePath();ctx.fill();
+  }
+  ctx.restore();
+}
+function draw(){
+  ctx.clearRect(0,0,W,H);
+  // moon + mountains backdrop
+  ctx.fillStyle='#ffdf9e';ctx.beginPath();ctx.arc(W-92,74,42,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(255,223,158,.25)';ctx.beginPath();ctx.arc(W-92,74,66,0,6.29);ctx.fill();
+  ctx.fillStyle='rgba(20,10,44,.75)';ctx.beginPath();
+  ctx.moveTo(0,H);ctx.lineTo(0,330);ctx.lineTo(120,262);ctx.lineTo(240,336);ctx.lineTo(380,272);
+  ctx.lineTo(500,340);ctx.lineTo(W,292);ctx.lineTo(W,H);ctx.closePath();ctx.fill();
+  for(const it of items)drawItem(it);
+  drawGirl(player.x,player.y);
+  if(!running){
+    ctx.fillStyle='rgba(10,4,26,.55)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff7e8';ctx.textAlign='center';
+    ctx.font='bold 34px "Noto Serif SC",serif';
+    ctx.fillText(score>0||hp<=0?'修炼结束':'灵石大作战',W/2,H/2-26);
+    ctx.font='20px "Noto Serif SC",serif';ctx.fillStyle='#ffd9b8';
+    ctx.fillText(score>0||hp<=0?('灵石 '+score+' · '+levelName()+' · 点开始再来一局'):'点「开始修炼」御剑接灵石',W/2,H/2+16);
+  }else if(paused){
+    ctx.fillStyle='rgba(10,4,26,.5)';ctx.fillRect(0,0,W,H);
+    ctx.fillStyle='#fff7e8';ctx.textAlign='center';ctx.font='bold 32px "Noto Serif SC",serif';
+    ctx.fillText('已暂停',W/2,H/2);
+  }
+}
+function step(ts){
+  if(!running)return;
+  const dt=Math.min((ts-last)/1000,0.05);last=ts;
+  if(!paused){
+    timeLeft-=dt;
+    if(keys.ArrowLeft)player.x-=430*dt;
+    if(keys.ArrowRight)player.x+=430*dt;
+    player.x=Math.max(44,Math.min(W-44,player.x));
+    spawnT-=dt;
+    if(spawnT<=0){spawn();spawnT=Math.max(0.32,0.85-score*0.0012)}
+    for(const it of items){it.y+=it.vy*dt;it.rot+=dt*2.4}
+    items=items.filter(it=>{
+      const caught=Math.abs(it.x-player.x)<46&&Math.abs(it.y-(player.y-6))<40;
+      if(caught){
+        if(it.type==='demon'){hp--;if(hp<=0)end()}
+        else score+=it.type==='gold'?5:1;
+        hud();return false;
+      }
+      return it.y<H+30;
+    });
+    if(timeLeft<=0){timeLeft=0;end()}
+    hud();
+  }
+  draw();
+  if(running)requestAnimationFrame(step);
+}
+function end(){running=false;hud();draw()}
+document.getElementById('startBtn').onclick=()=>{reset();running=true;paused=false;last=performance.now();requestAnimationFrame(step)};
+document.getElementById('pauseBtn').onclick=e=>{if(running){paused=!paused;e.target.textContent=paused?'继续':'暂停';draw()}};
+function moveTo(clientX){const r=cv.getBoundingClientRect();player.x=(clientX-r.left)/r.width*W}
+cv.addEventListener('mousemove',e=>moveTo(e.clientX));
+cv.addEventListener('touchmove',e=>{moveTo(e.touches[0].clientX);e.preventDefault()},{passive:false});
+addEventListener('keydown',e=>{keys[e.key]=true;if(e.key.startsWith('Arrow'))e.preventDefault()});
+addEventListener('keyup',e=>keys[e.key]=false);
+hud();draw();
+</script>
 </body>
 </html>
