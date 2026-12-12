@@ -5,137 +5,192 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>claudeisbest · 修仙世界</title>
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#0b1026; color:#e8e4d8; font-family:"Noto Serif SC","Songti SC",serif; min-height:100vh; overflow-x:hidden; }
-  .scene { width:100%; height:100vh; display:block; }
-  .title { position:absolute; top:8vh; left:0; right:0; text-align:center; pointer-events:none; }
-  .title h1 { font-size:clamp(2rem,6vw,4rem); letter-spacing:.35em; text-indent:.35em; color:#f5edd6; text-shadow:0 0 24px rgba(255,214,140,.55); }
-  .title p { margin-top:1rem; letter-spacing:.5em; text-indent:.5em; color:#cbbf9e; font-size:clamp(.8rem,2vw,1rem); }
-  .footer { position:absolute; bottom:4vh; left:0; right:0; text-align:center; color:#9a8f74; letter-spacing:.3em; font-size:.85rem; pointer-events:none; }
-  @keyframes drift { from{transform:translateX(-40px)} to{transform:translateX(40px)} }
-  @keyframes floaty { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-14px)} }
-  @keyframes twinkle { 0%,100%{opacity:.25} 50%{opacity:1} }
-  @keyframes swordfly { 0%{transform:translate(0,0) rotate(0deg)} 50%{transform:translate(120px,-46px) rotate(-4deg)} 100%{transform:translate(0,0) rotate(0deg)} }
-  @keyframes falls { from{stroke-dashoffset:0} to{stroke-dashoffset:-60} }
-  .cloud { animation:drift 14s ease-in-out infinite alternate; }
-  .cloud2 { animation:drift 20s ease-in-out infinite alternate-reverse; }
-  .isle { animation:floaty 7s ease-in-out infinite; }
-  .isle2 { animation:floaty 9s ease-in-out infinite reverse; }
-  .star { animation:twinkle 3s ease-in-out infinite; }
-  .sword { animation:swordfly 10s ease-in-out infinite; }
-  .waterfall { stroke-dasharray:10 8; animation:falls 1.6s linear infinite; }
+  *{margin:0;padding:0;box-sizing:border-box}
+  body{background:#160b2e;font-family:"Noto Serif SC","Songti SC",serif;overflow:hidden;height:100vh}
+  .scene{width:100%;height:100vh;display:block}
+  .title{position:absolute;top:7vh;left:0;right:0;text-align:center;pointer-events:none;z-index:3}
+  .title h1{font-size:clamp(2.4rem,7vw,5rem);letter-spacing:.4em;text-indent:.4em;color:#fff7e8;
+    text-shadow:0 0 18px rgba(255,170,90,.9),0 0 60px rgba(255,110,160,.65),0 4px 30px rgba(0,0,0,.5)}
+  .title p{margin-top:1.1rem;letter-spacing:.65em;text-indent:.65em;color:#ffe3c2;font-size:clamp(.8rem,2vw,1.05rem);text-shadow:0 2px 14px rgba(0,0,0,.6)}
+  .footer{position:absolute;bottom:4vh;left:0;right:0;text-align:center;color:#ffd9b8;letter-spacing:.35em;font-size:.9rem;pointer-events:none;z-index:3;text-shadow:0 2px 12px rgba(0,0,0,.7)}
+  .bar{position:absolute;left:0;right:0;height:7vh;background:#05030d;z-index:2}
+  .bar.top{top:0}.bar.bottom{bottom:0}
+  @keyframes drift{from{transform:translateX(-50px)}to{transform:translateX(50px)}}
+  @keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-16px)}}
+  @keyframes petal{0%{transform:translate(0,-30px) rotate(0deg);opacity:0}12%{opacity:1}100%{transform:translate(-260px,760px) rotate(560deg);opacity:.15}}
+  @keyframes hairwave{0%,100%{transform:rotate(0deg)}50%{transform:rotate(2.2deg)}}
+  @keyframes glowpulse{0%,100%{opacity:.55}50%{opacity:.95}}
+  @keyframes birdfly{from{transform:translateX(-120px)}to{transform:translateX(1500px)}}
+  .cloud{animation:drift 16s ease-in-out infinite alternate}
+  .cloud2{animation:drift 24s ease-in-out infinite alternate-reverse}
+  .isle{animation:floaty 8s ease-in-out infinite}
+  .isle2{animation:floaty 10s ease-in-out infinite reverse}
+  .petal{animation:petal 11s linear infinite}
+  .hair{transform-origin:820px 430px;animation:hairwave 4.5s ease-in-out infinite}
+  .glow{animation:glowpulse 5s ease-in-out infinite}
+  .birds{animation:birdfly 46s linear infinite}
 </style>
 </head>
 <body>
+<div class="bar top"></div><div class="bar bottom"></div>
 <div class="title"><h1>修仙世界</h1><p>claudeisbest 的洞府</p></div>
+
 <svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#0b1026"/><stop offset=".55" stop-color="#1d2a52"/><stop offset="1" stop-color="#3a4a7a"/>
-    </linearGradient>
-    <radialGradient id="moon" cx=".5" cy=".5" r=".5">
-      <stop offset="0" stop-color="#fff8e1"/><stop offset=".8" stop-color="#f3e2ae"/><stop offset="1" stop-color="#e8cf8f"/>
-    </radialGradient>
-    <linearGradient id="mtnFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2c3a66"/><stop offset="1" stop-color="#1a2447"/></linearGradient>
-    <linearGradient id="mtnNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#16213f"/><stop offset="1" stop-color="#0a0f24"/></linearGradient>
-    <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe9a8"/><stop offset="1" stop-color="#d9a441"/></linearGradient>
-  </defs>
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1b0f3d"/><stop offset=".34" stop-color="#4a2166"/>
+    <stop offset=".58" stop-color="#a63d6e"/><stop offset=".78" stop-color="#ef7d54"/><stop offset="1" stop-color="#ffc46b"/>
+  </linearGradient>
+  <radialGradient id="sun" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#fff6d8"/><stop offset=".55" stop-color="#ffd98a"/><stop offset=".85" stop-color="#ffab5e"/><stop offset="1" stop-color="#ff8f5e" stop-opacity="0"/>
+  </radialGradient>
+  <linearGradient id="mFar" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6d3a78"/><stop offset="1" stop-color="#3c2158"/></linearGradient>
+  <linearGradient id="mMid" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#47265f"/><stop offset="1" stop-color="#241239"/></linearGradient>
+  <linearGradient id="mNear" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1545"/><stop offset="1" stop-color="#0d0620"/></linearGradient>
+  <linearGradient id="lake" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f7a56b"/><stop offset=".4" stop-color="#8e4a7d"/><stop offset="1" stop-color="#241239"/></linearGradient>
+  <linearGradient id="dress" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fdf6ec"/><stop offset=".6" stop-color="#f3c9d4"/><stop offset="1" stop-color="#c96f92"/></linearGradient>
+  <linearGradient id="hairG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a2158"/><stop offset="1" stop-color="#120826"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffeec0"/><stop offset="1" stop-color="#e09a3e"/></linearGradient>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
 
-  <rect width="1600" height="900" fill="url(#sky)"/>
+<rect width="1600" height="900" fill="url(#sky)"/>
 
-  <!-- stars -->
-  <g fill="#fff">
-    <circle class="star" cx="120" cy="90" r="2.4"/><circle class="star" cx="300" cy="160" r="1.8" style="animation-delay:.6s"/>
-    <circle class="star" cx="520" cy="70" r="2.2" style="animation-delay:1.1s"/><circle class="star" cx="760" cy="130" r="1.6" style="animation-delay:.3s"/>
-    <circle class="star" cx="980" cy="60" r="2.4" style="animation-delay:1.5s"/><circle class="star" cx="1420" cy="110" r="2" style="animation-delay:.9s"/>
-    <circle class="star" cx="1520" cy="220" r="1.7" style="animation-delay:1.8s"/><circle class="star" cx="180" cy="260" r="1.6" style="animation-delay:2.1s"/>
-    <circle class="star" cx="660" cy="220" r="1.5" style="animation-delay:.2s"/><circle class="star" cx="1180" cy="180" r="1.8" style="animation-delay:1.3s"/>
+<!-- stars in upper sky -->
+<g fill="#fff">
+  <circle cx="140" cy="80" r="2.2" opacity=".9"/><circle cx="360" cy="140" r="1.6" opacity=".7"/>
+  <circle cx="620" cy="70" r="2" opacity=".8"/><circle cx="900" cy="120" r="1.5" opacity=".6"/>
+  <circle cx="1240" cy="70" r="2.2" opacity=".9"/><circle cx="1480" cy="150" r="1.7" opacity=".7"/>
+  <circle cx="240" cy="210" r="1.4" opacity=".55"/><circle cx="1080" cy="200" r="1.4" opacity=".5"/>
+</g>
+
+<!-- giant sun -->
+<circle class="glow" cx="800" cy="560" r="330" fill="url(#sun)"/>
+<circle cx="800" cy="560" r="196" fill="#ffdf9e"/>
+<circle cx="800" cy="560" r="196" fill="url(#sun)" opacity=".85"/>
+<!-- sun banding, anime style -->
+<g fill="#ef7d54" opacity=".35">
+  <rect x="590" y="600" width="420" height="10" rx="5"/><rect x="612" y="632" width="376" height="8" rx="4"/>
+  <rect x="648" y="660" width="304" height="7" rx="3.5"/>
+</g>
+
+<!-- birds -->
+<g class="birds" stroke="#2a1545" stroke-width="4.5" fill="none" stroke-linecap="round">
+  <path d="M60,300 q20,-15 40,0 q20,-15 40,0"/>
+  <path d="M170,345 q15,-11 30,0 q15,-11 30,0"/>
+  <path d="M-30,360 q13,-10 26,0 q13,-10 26,0"/>
+</g>
+
+<!-- far mountains -->
+<path d="M0,660 L170,470 L320,590 L510,420 L690,575 L880,445 L1060,590 L1240,460 L1420,600 L1600,500 L1600,900 L0,900Z" fill="url(#mFar)" opacity=".9"/>
+<path d="M510,420 L466,472 L494,462 L512,484 L530,460 L556,474Z" fill="#ffd9c9" opacity=".95"/>
+<path d="M880,445 L842,492 L868,484 L884,503 L900,482 L924,494Z" fill="#ffd9c9" opacity=".9"/>
+
+<!-- clouds lit by sunset -->
+<g class="cloud" filter="url(#soft)" fill="#ffb59a" opacity=".55">
+  <ellipse cx="300" cy="430" rx="230" ry="34"/><ellipse cx="430" cy="408" rx="150" ry="28"/>
+</g>
+<g class="cloud2" filter="url(#soft)" fill="#ff9d9d" opacity=".45">
+  <ellipse cx="1250" cy="470" rx="260" ry="36"/><ellipse cx="1370" cy="444" rx="160" ry="28"/>
+</g>
+<g class="cloud" filter="url(#soft)" fill="#ffe0bd" opacity=".5">
+  <ellipse cx="800" cy="640" rx="420" ry="30"/>
+</g>
+
+<!-- floating island left : pavilion -->
+<g class="isle">
+  <path d="M120,520 L430,520 L355,655 L240,725 L185,625Z" fill="#3c2158"/>
+  <path d="M120,520 L430,520 L398,558 L155,558Z" fill="#5b3478"/>
+  <rect x="232" y="448" width="9" height="72" fill="#5a2e1e"/><rect x="308" y="448" width="9" height="72" fill="#5a2e1e"/>
+  <path d="M198,452 L275,392 L352,452 L334,452 L275,410 L216,452Z" fill="#7e2434"/>
+  <path d="M222,416 L275,372 L328,416 L312,416 L275,386 L238,416Z" fill="#a83246"/>
+  <circle cx="275" cy="366" r="7" fill="url(#gold)"/>
+  <rect x="258" y="472" width="34" height="48" fill="#ffd76e"/>
+  <circle cx="210" cy="500" r="6" fill="#ff9d6e"/><circle cx="210" cy="500" r="15" fill="#ff9d6e" opacity=".3"/>
+  <circle cx="345" cy="500" r="6" fill="#ff9d6e"/><circle cx="345" cy="500" r="15" fill="#ff9d6e" opacity=".3"/>
+  <path d="M240,725 C232,795 244,845 236,900" stroke="#ffc9a3" stroke-width="8" fill="none" opacity=".55" stroke-linecap="round"/>
+</g>
+
+<!-- floating island right : cherry tree -->
+<g class="isle2">
+  <path d="M1170,545 L1490,545 L1410,672 L1285,738 L1228,642Z" fill="#3c2158"/>
+  <path d="M1170,545 L1490,545 L1458,580 L1202,580Z" fill="#5b3478"/>
+  <path d="M1332,548 C1324,492 1306,458 1276,430" stroke="#3a1f2e" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <path d="M1320,500 C1352,472 1386,462 1418,466" stroke="#3a1f2e" stroke-width="9" fill="none" stroke-linecap="round"/>
+  <g fill="#f7a8c4">
+    <ellipse cx="1248" cy="416" rx="105" ry="42"/><ellipse cx="1352" cy="384" rx="92" ry="38"/>
+    <ellipse cx="1430" cy="436" rx="74" ry="32"/><ellipse cx="1302" cy="352" rx="62" ry="28" fill="#ffc2d6"/>
   </g>
-
-  <!-- moon -->
-  <circle cx="1280" cy="190" r="120" fill="#f3e2ae" opacity=".14"/>
-  <circle cx="1280" cy="190" r="86" fill="url(#moon)"/>
-  <circle cx="1250" cy="165" r="13" fill="#e6d096" opacity=".6"/><circle cx="1305" cy="215" r="9" fill="#e6d096" opacity=".5"/>
-
-  <!-- far mountains -->
-  <path d="M0,640 L180,430 L330,560 L520,380 L700,540 L900,400 L1080,560 L1260,420 L1440,570 L1600,460 L1600,900 L0,900 Z" fill="url(#mtnFar)" opacity=".85"/>
-  <!-- snow caps -->
-  <path d="M520,380 L478,430 L505,422 L522,442 L540,420 L564,432 Z" fill="#dfe8f5" opacity=".9"/>
-  <path d="M900,400 L862,446 L888,438 L902,456 L918,436 L940,448 Z" fill="#dfe8f5" opacity=".85"/>
-
-  <!-- clouds -->
-  <g class="cloud" fill="#cfd9ee" opacity=".35">
-    <ellipse cx="330" cy="330" rx="150" ry="26"/><ellipse cx="420" cy="312" rx="100" ry="22"/>
+  <g fill="#ffd3e2" opacity=".9">
+    <circle cx="1210" cy="400" r="7"/><circle cx="1330" cy="372" r="6"/><circle cx="1420" cy="420" r="7"/><circle cx="1280" cy="440" r="5"/>
   </g>
-  <g class="cloud2" fill="#cfd9ee" opacity=".28">
-    <ellipse cx="1080" cy="360" rx="170" ry="28"/><ellipse cx="1180" cy="340" rx="105" ry="22"/>
-  </g>
+</g>
 
-  <!-- floating island left with pavilion -->
-  <g class="isle">
-    <path d="M210,470 L470,470 L400,580 L300,640 L255,560 Z" fill="#22315c"/>
-    <path d="M210,470 L470,470 L440,505 L245,505 Z" fill="#2e4478"/>
-    <g>
-      <rect x="315" y="408" width="8" height="62" fill="#7a4a2b"/><rect x="360" y="408" width="8" height="62" fill="#7a4a2b"/>
-      <path d="M292,412 L342,368 L392,412 L378,412 L342,382 L306,412 Z" fill="#8c2f2f"/>
-      <path d="M306,380 L342,348 L378,380 L366,380 L342,358 L318,380 Z" fill="#a83a3a"/>
-      <circle cx="342" cy="344" r="6" fill="url(#gold)"/>
-      <rect x="330" y="430" width="24" height="40" fill="#f7d774" opacity=".9"/>
-    </g>
-    <path class="waterfall" d="M300,640 C295,720 305,780 298,860" stroke="#9fd4ff" stroke-width="7" fill="none" opacity=".7" stroke-linecap="round"/>
-  </g>
+<!-- mid mountains -->
+<path d="M0,900 L0,730 L260,625 L470,755 L700,650 L940,770 L1170,660 L1390,765 L1600,690 L1600,900Z" fill="url(#mMid)"/>
 
-  <!-- floating island right with pine -->
-  <g class="isle2">
-    <path d="M1130,520 L1390,520 L1320,625 L1215,680 L1170,600 Z" fill="#22315c"/>
-    <path d="M1130,520 L1390,520 L1360,552 L1160,552 Z" fill="#2e4478"/>
-    <path d="M1258,522 C1252,470 1240,440 1218,415" stroke="#5a3a22" stroke-width="11" fill="none" stroke-linecap="round"/>
-    <g fill="#2f6b4f">
-      <ellipse cx="1195" cy="405" rx="78" ry="24"/><ellipse cx="1270" cy="378" rx="66" ry="21"/><ellipse cx="1218" cy="348" rx="48" ry="17"/>
-    </g>
-    <circle cx="1330" cy="500" r="7" fill="#ffd76e"/><circle cx="1330" cy="500" r="16" fill="#ffd76e" opacity=".25"/>
-  </g>
+<!-- lake reflection -->
+<path d="M0,900 L0,838 C400,812 1200,812 1600,838 L1600,900Z" fill="url(#lake)" opacity=".9"/>
+<g stroke="#ffe6bd" stroke-width="4" stroke-linecap="round" opacity=".7">
+  <path d="M660,852 h280"/><path d="M710,872 h180"/><path d="M760,888 h90"/>
+</g>
 
-  <!-- sword cultivator -->
-  <g class="sword">
-    <g transform="translate(700,300)">
-      <path d="M-70,26 L95,10 L118,16 L95,24 L-58,38 Z" fill="url(#gold)"/>
-      <path d="M-70,26 L-92,20 L-84,34 Z" fill="#b97f26"/>
-      <circle cx="8" cy="-34" r="11" fill="#f2d5b8"/>
-      <path d="M8,-46 C2,-58 14,-62 18,-52 C12,-50 10,-47 8,-46Z" fill="#1c1c28"/>
-      <path d="M-4,-24 C-14,2 -10,18 -2,26 L26,24 C22,4 20,-12 16,-24 Z" fill="#e9e4d2"/>
-      <path d="M-4,-24 C-34,-16 -52,-2 -60,14 C-38,10 -18,4 -6,-4 Z" fill="#d8d0b8"/>
-      <path d="M16,-24 C38,-20 52,-10 60,2 C42,0 26,-4 16,-10 Z" fill="#d8d0b8"/>
-      <rect x="-2" y="-6" width="26" height="6" rx="3" fill="#8c2f2f"/>
-    </g>
-  </g>
+<!-- foreground cliff -->
+<path d="M0,900 L0,790 C220,742 420,760 560,820 C660,862 760,878 900,900Z" fill="url(#mNear)"/>
+<path d="M1600,900 L1600,800 C1420,762 1280,786 1180,838 C1110,874 1040,888 960,900Z" fill="url(#mNear)"/>
 
-  <!-- cranes -->
-  <g stroke="#e8e4d8" stroke-width="4" fill="none" stroke-linecap="round" opacity=".9">
-    <path d="M470,210 q22,-16 44,0 q22,-16 44,0"/>
-    <path d="M560,255 q16,-12 32,0 q16,-12 32,0"/>
-    <path class="cloud" d="M980,240 q18,-13 36,0 q18,-13 36,0"/>
-  </g>
+<!-- torii on right cliff -->
+<g transform="translate(1375,795)" fill="#160a2c">
+  <path d="M-95,-128 Q0,-146 95,-128 L88,-108 Q0,-124 -88,-108Z"/>
+  <rect x="-78" y="-92" width="156" height="13" rx="4"/>
+  <rect x="-64" y="-108" width="15" height="108"/><rect x="49" y="-108" width="15" height="108"/>
+  <rect x="-7" y="-108" width="14" height="34"/>
+</g>
 
-  <!-- near mountains -->
-  <path d="M0,900 L0,700 L240,590 L430,730 L640,610 L860,750 L1080,625 L1300,745 L1600,640 L1600,900 Z" fill="url(#mtnNear)"/>
-
-  <!-- pagoda on near peak -->
-  <g transform="translate(1080,625)">
-    <rect x="-16" y="-58" width="32" height="58" fill="#101a36"/>
-    <path d="M-34,-56 L0,-84 L34,-56 L24,-56 L0,-72 L-24,-56Z" fill="#8c2f2f"/>
-    <rect x="-12" y="-104" width="24" height="24" fill="#101a36"/>
-    <path d="M-28,-102 L0,-126 L28,-102 L19,-102 L0,-114 L-19,-102Z" fill="#a83a3a"/>
-    <path d="M0,-126 L0,-146" stroke="url(#gold)" stroke-width="4"/><circle cx="0" cy="-150" r="5" fill="url(#gold)"/>
-    <rect x="-6" y="-44" width="12" height="18" fill="#ffd76e"/>
-    <rect x="-5" y="-96" width="10" height="13" fill="#ffd76e" opacity=".9"/>
+<!-- anime swordswoman silhouette on left cliff -->
+<g transform="translate(395,742)">
+  <!-- flowing ribbons -->
+  <path d="M-6,-128 C-90,-150 -150,-120 -196,-72 C-140,-92 -70,-92 -12,-104Z" fill="#e56b8c" opacity=".9"/>
+  <path d="M-2,-104 C-76,-104 -128,-76 -164,-34 C-112,-58 -52,-64 -6,-78Z" fill="#f2a0b5" opacity=".85"/>
+  <!-- dress -->
+  <path d="M0,-148 C-16,-96 -34,-40 -58,6 L66,6 C40,-44 24,-98 12,-148Z" fill="url(#dress)"/>
+  <path d="M-58,6 C-20,-14 30,-14 66,6 L58,16 C22,2 -24,2 -50,16Z" fill="#a83a5e"/>
+  <!-- torso / sash -->
+  <path d="M-12,-196 C-14,-172 -12,-158 0,-148 L12,-148 C20,-162 20,-180 14,-196Z" fill="#fdf6ec"/>
+  <rect x="-13" y="-158" width="28" height="11" rx="5" fill="#a83246"/>
+  <!-- arm holding sword down -->
+  <path d="M12,-190 C34,-172 46,-150 50,-124 L38,-118 C32,-142 22,-160 6,-174Z" fill="#f2d5b8"/>
+  <g transform="rotate(24 46 -120)">
+    <rect x="42" y="-126" width="8" height="26" rx="3" fill="#3a2158"/>
+    <path d="M40,-100 L52,-100 L48,58 L44,58Z" fill="url(#gold)"/>
   </g>
-
-  <!-- spirit stones glow -->
-  <g fill="#8fe3ff">
-    <circle class="star" cx="240" cy="740" r="4"/><circle class="star" cx="700" cy="800" r="3.4" style="animation-delay:.7s"/>
-    <circle class="star" cx="1330" cy="790" r="4" style="animation-delay:1.2s"/><circle class="star" cx="480" cy="830" r="3" style="animation-delay:1.7s"/>
+  <!-- head + hair -->
+  <g class="hair">
+    <path d="M2,-252 C-38,-240 -52,-196 -44,-140 C-40,-104 -52,-72 -70,-46 C-40,-66 -26,-96 -24,-132 L28,-132 C34,-96 46,-70 62,-50 C48,-92 44,-130 40,-172 C36,-220 28,-246 2,-252Z" fill="url(#hairG)"/>
+    <path d="M-30,-238 C-58,-214 -70,-178 -66,-140 C-54,-176 -42,-204 -22,-224Z" fill="#4a2a6e"/>
   </g>
+  <circle cx="2" cy="-222" r="21" fill="#f7ddc4"/>
+  <path d="M-19,-228 C-14,-248 18,-250 23,-228 C14,-238 -10,-238 -19,-228Z" fill="#241239"/>
+  <!-- hairpin -->
+  <path d="M14,-242 L52,-258" stroke="url(#gold)" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="56" cy="-260" r="6" fill="#e56b8c"/>
+  <path d="M56,-254 q4,16 -3,28" stroke="#e56b8c" stroke-width="3" fill="none"/>
+</g>
+
+<!-- falling petals -->
+<g fill="#ffc2d6">
+  <ellipse class="petal" cx="1250" cy="430" rx="9" ry="5"/>
+  <ellipse class="petal" cx="1380" cy="400" rx="8" ry="4.5" style="animation-delay:2.4s"/>
+  <ellipse class="petal" cx="1180" cy="470" rx="7" ry="4" style="animation-delay:4.6s"/>
+  <ellipse class="petal" cx="1450" cy="450" rx="9" ry="5" style="animation-delay:6.8s"/>
+  <ellipse class="petal" cx="1310" cy="380" rx="7" ry="4" style="animation-delay:8.5s"/>
+  <ellipse class="petal" cx="560" cy="300" rx="7" ry="4" style="animation-delay:1.6s"/>
+  <ellipse class="petal" cx="760" cy="260" rx="6" ry="3.5" style="animation-delay:5.4s"/>
+</g>
+
+<!-- lens flare -->
+<circle cx="800" cy="560" r="520" fill="none" stroke="#ffd9a8" stroke-width="2" opacity=".18"/>
+<circle cx="800" cy="560" r="700" fill="none" stroke="#ff9d9d" stroke-width="1.5" opacity=".1"/>
 </svg>
 <div class="footer">御剑乘风来 · 除魔天地间</div>
 </body>
