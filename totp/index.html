@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>TOTP 双码生成器</title>
+<meta name="description" content="在浏览器本地一次生成当前和下一个 TOTP 验证码，绑定 AWS MFA 时不用等 30 秒刷新。">
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #0b0f17;
+    --card: rgba(20, 27, 41, .88);
+    --card-2: rgba(255, 255, 255, .045);
+    --line: rgba(255, 255, 255, .11);
+    --text: #f4f7fb;
+    --muted: #9aa8bc;
+    --accent: #ff9900;
+    --accent-2: #ffb84d;
+    --green: #3ddc97;
+    --red: #ff6b6b;
+    --radius: 20px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+    background:
+      radial-gradient(900px 520px at 15% -10%, rgba(255, 153, 0, .20), transparent 60%),
+      radial-gradient(800px 520px at 95% 0%, rgba(61, 220, 151, .13), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 40px 16px 56px;
+  }
+  main { width: min(760px, 100%); }
+  .badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
+    background: var(--card-2); color: var(--muted); font-size: 13px;
+  }
+  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
+  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.02em; }
+  .sub { color: var(--muted); font-size: 16px; line-height: 1.65; margin: 0 0 26px; }
+  .sub strong { color: var(--text); }
+  .panel {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+    padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.38); backdrop-filter: blur(14px);
+  }
+  label.field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 9px; }
+  .input-row { display: flex; gap: 9px; }
+  input[type="password"], input[type="text"] {
+    flex: 1; min-width: 0; height: 50px; padding: 0 15px;
+    border-radius: 13px; border: 1px solid var(--line);
+    background: rgba(0,0,0,.28); color: var(--text);
+    font-size: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    outline: none;
+  }
+  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,153,0,.18); }
+  button {
+    font: inherit; cursor: pointer; border-radius: 13px;
+    border: 1px solid var(--line); background: var(--card-2); color: var(--text);
+    padding: 0 16px; height: 50px; white-space: nowrap; transition: .15s ease;
+  }
+  button:hover:not(:disabled) { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.08); }
+  button:disabled { opacity: .42; cursor: not-allowed; }
+  button.primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    border-color: transparent; color: #201300; font-weight: 700;
+  }
+  button.primary:hover:not(:disabled) { filter: brightness(1.06); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
+  .settings {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 16px;
+  }
+  .setting { display: flex; flex-direction: column; gap: 6px; }
+  .setting span { font-size: 12px; color: var(--muted); }
+  select {
+    height: 40px; padding: 0 10px; border-radius: 11px;
+    border: 1px solid var(--line); background: rgba(0,0,0,.28); color: var(--text); font: inherit;
+  }
+  .settings .spacer { flex: 1; }
+  .settings button { height: 40px; font-size: 14px; }
+  .status { min-height: 22px; margin-top: 13px; font-size: 14px; color: var(--muted); }
+  .status.error { color: var(--red); }
+  .status.ok { color: var(--green); }
+  .codes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+  .code-card {
+    border: 1px solid var(--line); border-radius: 17px; padding: 18px;
+    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  }
+  .code-card.next { border-style: dashed; }
+  .code-card .name { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
+  .code-card .name b { color: var(--accent-2); font-weight: 600; }
+  .code {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: clamp(36px, 8vw, 52px); font-weight: 700; letter-spacing: .12em;
+    margin: 12px 0 14px; line-height: 1;
+  }
+  .code-card button { width: 100%; height: 43px; }
+  .progress-wrap { margin-top: 18px; }
+  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+  .progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; }
+  .progress > div {
+    height: 100%; width: 100%; border-radius: inherit;
+    background: linear-gradient(90deg, var(--green), var(--accent));
+    transition: width .2s linear;
+  }
+  .actions { display: flex; gap: 10px; margin-top: 18px; }
+  .actions button { flex: 1; }
+  .note {
+    margin-top: 18px; padding: 16px 18px; border-radius: 16px;
+    border: 1px solid rgba(61,220,151,.28); background: rgba(61,220,151,.07);
+    color: #c9e9da; font-size: 14px; line-height: 1.7;
+  }
+  .note strong { color: #fff; }
+  footer { color: var(--muted); font-size: 13px; line-height: 1.7; margin-top: 20px; text-align: center; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  @media (max-width: 600px) {
+    body { padding-top: 24px; }
+    .panel { padding: 17px; }
+    .codes { grid-template-columns: 1fr; }
+    .input-row { flex-wrap: wrap; }
+    .input-row input { flex-basis: 100%; }
+    .input-row button { flex: 1; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <span class="badge"><span class="dot"></span>纯本地计算 · 不联网 · 不保存密钥</span>
+  <h1>TOTP 双码生成器</h1>
+  <p class="sub">输入 Secret Key 或 <code>otpauth://</code> 链接，一次生成<strong>当前</strong>和<strong>下一个</strong>验证码。绑定 AWS MFA 要连输两个码时，不用再等 30 秒刷新。</p>
+
+  <section class="panel" aria-label="TOTP 生成器">
+    <label class="field-label" for="secret">Secret Key / otpauth 链接</label>
+    <div class="input-row">
+      <input id="secret" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"
+             placeholder="例如 JBSWY3DPEHPK3PXP，或粘贴 otpauth:// 链接">
+      <button id="toggle" type="button">显示</button>
+      <button id="clear" type="button">清除</button>
+    </div>
+
+    <div class="settings">
+      <label class="setting"><span>算法</span>
+        <select id="algorithm">
+          <option value="SHA-1" selected>SHA-1</option>
+          <option value="SHA-256">SHA-256</option>
+          <option value="SHA-512">SHA-512</option>
+        </select>
+      </label>
+      <label class="setting"><span>位数</span>
+        <select id="digits">
+          <option value="6" selected>6 位</option>
+          <option value="7">7 位</option>
+          <option value="8">8 位</option>
+        </select>
+      </label>
+      <label class="setting"><span>周期</span>
+        <select id="period">
+          <option value="30" selected>30 秒</option>
+          <option value="60">60 秒</option>
+        </select>
+      </label>
+      <div class="spacer"></div>
+      <button id="demo" type="button">填入测试密钥</button>
+    </div>
+
+    <div id="status" class="status" role="status" aria-live="polite">等待输入密钥。AWS 默认是 SHA-1 / 6 位 / 30 秒。</div>
+
+    <div class="codes">
+      <div class="code-card">
+        <div class="name"><span>当前验证码</span><b>填第 1 个框</b></div>
+        <div id="currentCode" class="code">------</div>
+        <button id="copyCurrent" type="button" disabled>复制当前码</button>
+      </div>
+      <div class="code-card next">
+        <div class="name"><span>下一个验证码</span><b>填第 2 个框</b></div>
+        <div id="nextCode" class="code">------</div>
+        <button id="copyNext" type="button" disabled>复制下一个码</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-meta"><span id="remainingText">当前码剩余 -- 秒</span><span id="validText"></span></div>
+      <div class="progress"><div id="progressBar"></div></div>
+    </div>
+
+    <div class="actions">
+      <button id="copyBoth" class="primary" type="button" disabled>复制两个码（两行）</button>
+    </div>
+
+    <div class="note">
+      <strong>密钥不会离开这台设备。</strong>
+      计算全部在浏览器本地完成；页面用 CSP 禁止了联网请求，也不把密钥存进 localStorage，刷新页面即消失。
+      输入前请核对地址栏域名是你自己的站点。
+    </div>
+  </section>
+
+  <footer>绑定完成后，日常登录只需要当前验证码。建议同时绑定一个备用 MFA 设备，防止手机丢失后被锁在账号外。</footer>
+</main>
+
+<script>
+"use strict";
+
+// PURE-START
+function base32Decode(input) {
+  const alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
+  const clean = String(input).toUpperCase().replace(/[\s-]/g, "").replace(/=+$/, "");
+  if (!clean) throw new Error("密钥为空");
+  let bits = 0;
+  let value = 0;
+  const bytes = [];
+  for (const ch of clean) {
+    const idx = alphabet.indexOf(ch);
+    if (idx === -1) throw new Error("密钥里有不合法的字符：" + ch);
+    value = (value << 5) | idx;
+    bits += 5;
+    if (bits >= 8) {
+      bytes.push((value >>> (bits - 8)) & 0xff);
+      bits -= 8;
+      value &= (1 << bits) - 1;
+    }
+  }
+  if (!bytes.length) throw new Error("密钥太短");
+  return new Uint8Array(bytes);
+}
+
+async function hotp(secretBytes, counter, digits, algorithm) {
+  const msg = new ArrayBuffer(8);
+  new DataView(msg).setBigUint64(0, BigInt(counter));
+  const key = await crypto.subtle.importKey(
+    "raw", secretBytes, { name: "HMAC", hash: algorithm }, false, ["sign"]
+  );
+  const sig = new Uint8Array(await crypto.subtle.sign("HMAC", key, msg));
+  const offset = sig[sig.length - 1] & 0x0f;
+  const binary =
+    ((sig[offset] & 0x7f) << 24) |
+    ((sig[offset + 1] & 0xff) << 16) |
+    ((sig[offset + 2] & 0xff) << 8) |
+    (sig[offset + 3] & 0xff);
+  return String(binary % (10 ** digits)).padStart(digits, "0");
+}
+
+function parseInput(raw) {
+  const text = String(raw || "").trim();
+  if (!text) return null;
+  if (/^otpauth:\/\//i.test(text)) {
+    const url = new URL(text);
+    const secret = url.searchParams.get("secret");
+    if (!secret) throw new Error("otpauth 链接里没有 secret 参数");
+    const algoRaw = (url.searchParams.get("algorithm") || "SHA1").toUpperCase().replace("-", "");
+    const algorithm = { SHA1: "SHA-1", SHA256: "SHA-256", SHA512: "SHA-512" }[algoRaw];
+    if (!algorithm) throw new Error("不支持的算法：" + algoRaw);
+    return {
+      secret,
+      algorithm,
+      digits: Number(url.searchParams.get("digits") || 6),
+      period: Number(url.searchParams.get("period") || 30),
+      fromOtpAuth: true
+    };
+  }
+  return { secret: text, fromOtpAuth: false };
+}
+// PURE-END
+
+const $ = (id) => document.getElementById(id);
+const els = {
+  secret: $("secret"), toggle: $("toggle"), clear: $("clear"), demo: $("demo"),
+  algorithm: $("algorithm"), digits: $("digits"), period: $("period"),
+  status: $("status"), currentCode: $("currentCode"), nextCode: $("nextCode"),
+  copyCurrent: $("copyCurrent"), copyNext: $("copyNext"), copyBoth: $("copyBoth"),
+  remainingText: $("remainingText"), validText: $("validText"), progressBar: $("progressBar")
+};
+
+let codes = { current: "", next: "" };
+let lastCounter = null;
+let updateSeq = 0;
+let debounceTimer = null;
+
+function setStatus(text, kind) {
+  els.status.textContent = text;
+  els.status.className = "status" + (kind ? " " + kind : "");
+}
+
+function setCodes(current, next) {
+  codes = { current: current || "", next: next || "" };
+  const placeholder = "-".repeat(Number(els.digits.value) || 6);
+  els.currentCode.textContent = codes.current || placeholder;
+  els.nextCode.textContent = codes.next || placeholder;
+  els.copyCurrent.disabled = !codes.current;
+  els.copyNext.disabled = !codes.next;
+  els.copyBoth.disabled = !(codes.current && codes.next);
+}
+
+function ensureOption(select, value, label) {
+  if (![...select.options].some((o) => o.value === String(value))) {
+    const opt = document.createElement("option");
+    opt.value = String(value);
+    opt.textContent = label;
+    select.appendChild(opt);
+  }
+  select.value = String(value);
+}
+
+async function update() {
+  const seq = ++updateSeq;
+  const raw = els.secret.value;
+  if (!raw.trim()) {
+    lastCounter = null;
+    setCodes("", "");
+    setStatus("等待输入密钥。AWS 默认是 SHA-1 / 6 位 / 30 秒。");
+    return;
+  }
+  try {
+    const parsed = parseInput(raw);
+    if (parsed.fromOtpAuth) {
+      ensureOption(els.algorithm, parsed.algorithm, parsed.algorithm);
+      ensureOption(els.digits, parsed.digits, parsed.digits + " 位");
+      ensureOption(els.period, parsed.period, parsed.period + " 秒");
+    }
+    const digits = Number(els.digits.value);
+    const period = Number(els.period.value);
+    const algorithm = els.algorithm.value;
+    if (!Number.isInteger(digits) || digits < 4 || digits > 10) throw new Error("验证码位数不合法");
+    if (!Number.isInteger(period) || period <= 0) throw new Error("周期不合法");
+    if (!crypto.subtle) throw new Error("当前浏览器不支持 WebCrypto，请用 HTTPS 打开本页");
+
+    const secretBytes = base32Decode(parsed.secret);
+    const counter = Math.floor(Date.now() / 1000 / period);
+    const [current, next] = await Promise.all([
+      hotp(secretBytes, counter, digits, algorithm),
+      hotp(secretBytes, counter + 1, digits, algorithm)
+    ]);
+    if (seq !== updateSeq) return;
+    lastCounter = counter;
+    setCodes(current, next);
+    setStatus("已生成。当前码填第一个框，下一个码填第二个框。", "ok");
+  } catch (err) {
+    if (seq !== updateSeq) return;
+    lastCounter = null;
+    setCodes("", "");
+    setStatus(err && err.message ? err.message : "生成失败，请检查密钥", "error");
+  }
+}
+
+function tick() {
+  const period = Number(els.period.value) || 30;
+  const nowMs = Date.now();
+  const periodMs = period * 1000;
+  const elapsedMs = nowMs % periodMs;
+  const remainingMs = periodMs - elapsedMs;
+  const remainingSec = Math.ceil(remainingMs / 1000);
+  els.remainingText.textContent = "当前码剩余 " + remainingSec + " 秒";
+  els.progressBar.style.width = (remainingMs / periodMs * 100).toFixed(1) + "%";
+  const counter = Math.floor(nowMs / 1000 / period);
+  if (els.secret.value.trim() && lastCounter !== null && counter !== lastCounter) update();
+  if (codes.current) {
+    const fmt = (t) => new Date(t).toLocaleTimeString("zh-CN", { hour12: false });
+    els.validText.textContent = "当前码有效至 " + fmt(nowMs + remainingMs);
+  } else {
+    els.validText.textContent = "";
+  }
+}
+
+async function copyText(text, button) {
+  if (!text) return;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+  const old = button.textContent;
+  button.textContent = "已复制";
+  setTimeout(() => { button.textContent = old; }, 1200);
+}
+
+els.secret.addEventListener("input", () => {
+  clearTimeout(debounceTimer);
+  debounceTimer = setTimeout(update, 150);
+});
+for (const el of [els.algorithm, els.digits, els.period]) {
+  el.addEventListener("change", () => { lastCounter = null; update(); tick(); });
+}
+els.toggle.addEventListener("click", () => {
+  const showing = els.secret.type === "text";
+  els.secret.type = showing ? "password" : "text";
+  els.toggle.textContent = showing ? "显示" : "隐藏";
+  els.secret.focus();
+});
+els.clear.addEventListener("click", () => {
+  els.secret.value = "";
+  els.secret.type = "password";
+  els.toggle.textContent = "显示";
+  update();
+  els.secret.focus();
+});
+els.demo.addEventListener("click", () => {
+  els.secret.value = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
+  els.algorithm.value = "SHA-1";
+  els.digits.value = "6";
+  els.period.value = "30";
+  update();
+  setStatus("这是公开的测试密钥，只用来验证页面能正常生成验证码。", "ok");
+});
+els.copyCurrent.addEventListener("click", () => copyText(codes.current, els.copyCurrent));
+els.copyNext.addEventListener("click", () => copyText(codes.next, els.copyNext));
+els.copyBoth.addEventListener("click", () => copyText(codes.current + "\n" + codes.next, els.copyBoth));
+window.addEventListener("beforeunload", () => { els.secret.value = ""; });
+
+setCodes("", "");
+tick();
+setInterval(tick, 200);
+els.secret.focus();
+</script>
+</body>
+</html>
