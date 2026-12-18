@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ny-loopback.sh v4 — nyanpass 出口实例回环切换（带菜单）
+# ny-loopback.sh v5 — nyanpass 出口实例回环切换（带菜单）
 #
 # 适用场景：入口和出口在同一台机器上（同机双开），且这个出口不被
 # 其他机器上的入口共用。脚本会自动找出所有出口实例（start.sh 里
@@ -165,7 +165,7 @@ if changed and not dry:
     if new_env.strip():
         env.write_text(new_env)
     elif env.exists():
-        env.unlink()
+        env.write_text("")  # 保留空 env.sh，避免 start.sh source 报错
 print("changed" if changed else "unchanged")
 PYEOF
 }
@@ -208,7 +208,7 @@ if changed and not dry:
     if new_env.strip():
         env.write_text(new_env)
     elif env.exists():
-        env.unlink()
+        env.write_text("")  # 保留空 env.sh，避免 start.sh source 报错
 print("changed" if changed else "unchanged")
 PYEOF
 }
