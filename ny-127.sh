@@ -6,23 +6,42 @@
 # 备份 start.sh 后重启出口服务。不动 env.sh，不指定 --tls-port（端口随机，
 # 面板自动同步）。已是 127 的实例跳过、不重启。
 #
-# 用法（改成 127）：curl -fLs https://claudeisbest.github.io/ny-127.sh | bash
-# 恢复默认（删掉 connect-host，出口上报公网 IP）：
-#   curl -fLs https://claudeisbest.github.io/ny-127.sh | bash -s -- restore
+# 用法：curl -fLs https://claudeisbest.github.io/ny-127.sh | bash
+#   默认弹菜单：1 修改（--connect-host 127.0.0.1） 2 恢复默认 0 退出
+# 跳过菜单：... | bash -s -- 1   或   ... | bash -s -- 2
 # 预览：... | bash -s -- --dry-run
 #
 # 注意：入口和出口同机、且出口不被其他机器入口共用时才能用 127。
 
 set -u
 OPT_ROOT="${NY_OPT_ROOT:-/opt}"
-DRY_RUN=0; MODE=set
+DRY_RUN=0; MODE=""
 for a in "$@"; do
   case "$a" in
     --dry-run) DRY_RUN=1 ;;
-    restore|--restore) MODE=restore ;;
-    *) echo "未知参数: $a（可用: restore / --dry-run）" >&2; exit 1 ;;
+    1) MODE=set ;;
+    2|restore|--restore) MODE=restore ;;
+    *) echo "未知参数: $a（可用: 1 / 2 / --dry-run）" >&2; exit 1 ;;
   esac
 done
+if [ -z "$MODE" ]; then
+  if [ -r /dev/tty ]; then
+    echo "ny-127 菜单："
+    echo "  1  修改（--connect-host 127.0.0.1）"
+    echo "  2  恢复默认（删掉 connect-host，出口上报公网 IP）"
+    echo "  0  退出"
+    printf "请输入 1 或 2: "
+    read -r choice < /dev/tty || choice=""
+    case "$choice" in
+      1) MODE=set ;;
+      2) MODE=restore ;;
+      0|"") echo "已退出，未做任何修改"; exit 0 ;;
+      *) echo "输入无效: $choice" >&2; exit 1 ;;
+    esac
+  else
+    MODE=set
+  fi
+fi
 TS="$(date +%Y%m%d%H%M%S)"
 
 [ "$(id -u)" -eq 0 ] || [ -n "${NY_OPT_ROOT:-}" ] || { echo "请用 root 运行" >&2; exit 1; }
