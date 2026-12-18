@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ny-loopback.sh v2 — nyanpass 出口实例回环切换（带菜单）
+# ny-loopback.sh v3 — nyanpass 出口实例回环切换（带菜单）
 #
 # 适用场景：入口和出口在同一台机器上（同机双开），且这个出口不被
 # 其他机器上的入口共用。脚本会自动找出所有出口实例（start.sh 里
@@ -7,10 +7,10 @@
 #
 # 菜单：
 #   1 修改  给出口加上 --connect-host 127.0.0.1 和
-#           BIND_INBOUND="127.0.0.1"，入口改拨回环，不再绕公网 IP，
+#           BIND_INBOUND="127.0.0.1,::1"（双栈回环，IPv6 入口可用），
 #           出口入站端口只绑回环。不指定 --tls-port，端口保持随机，
 #           面板会自动同步给入口。
-#   2 恢复  还原到修改前的配置（优先用最近一次 .bak-* 备份；
+#   2 恢复  还原到修改前的配置（优先用最早一次 .bak-* 备份（修改前的原始配置）；
 #           没有备份时手动摘掉回环参数），恢复走公网的默认方式。
 #   0 退出
 #
@@ -115,17 +115,17 @@ for i, line in enumerate(lines):
 new_start = "".join(lines)
 env = d / "env.sh"
 env_text = env.read_text() if env.exists() else ""
-if re.search(r'^\s*export\s+BIND_INBOUND="?127\.0\.0\.1"?\s*$', env_text, re.M):
+if re.search(r'^\s*export\s+BIND_INBOUND="?127\.0\.0\.1,::1"?\s*$', env_text, re.M):
     new_env = env_text
 elif re.search(r"^\s*(export\s+)?BIND_INBOUND=", env_text, re.M):
     new_env = re.sub(r"^\s*(export\s+)?BIND_INBOUND=.*$",
-                     'export BIND_INBOUND="127.0.0.1"', env_text, flags=re.M)
+                     'export BIND_INBOUND="127.0.0.1,::1"', env_text, flags=re.M)
     changed = True
 else:
     new_env = env_text
     if new_env and not new_env.endswith("\n"):
         new_env += "\n"
-    new_env += 'export BIND_INBOUND="127.0.0.1"\n'
+    new_env += 'export BIND_INBOUND="127.0.0.1,::1"\n'
     changed = True
 if changed and not dry:
     start.write_text(new_start); env.write_text(new_env)
@@ -145,7 +145,7 @@ if new_text != text:
     changed = True
 env = d / "env.sh"
 env_text = env.read_text() if env.exists() else ""
-new_env = re.sub(r'^\s*export\s+BIND_INBOUND="?127\.0\.0\.1"?\s*\n?', "", env_text, flags=re.M)
+new_env = re.sub(r'^\s*export\s+BIND_INBOUND="?(127\.0\.0\.1,::1|127\.0\.0\.1)"?\s*\n?', "", env_text, flags=re.M)
 if new_env != env_text:
     changed = True
 if changed and not dry:
@@ -229,9 +229,9 @@ for dir in "${EXIT_DIRS[@]}"; do
     fi
 
   else  # restore
-    # 优先用最近一次修改备份
-    latest_start_bak="$(ls -t "$dir"/start.sh.bak-* 2>/dev/null | head -1)"
-    latest_env_bak="$(ls -t "$dir"/env.sh.bak-* 2>/dev/null | head -1)"
+    # 优先用最早一次修改备份（原始配置，避免多次修改后恢复到中间状态）
+    latest_start_bak="$(ls -tr "$dir"/start.sh.bak-* 2>/dev/null | head -1)"
+    latest_env_bak="$(ls -tr "$dir"/env.sh.bak-* 2>/dev/null | head -1)"
     manual_result="$(edit_restore "$dir" 1)"
     # 已恢复判定：当前文件与最近备份一致，或根本没有回环参数可摘
     already=0
