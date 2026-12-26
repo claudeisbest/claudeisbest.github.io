@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Apple ID 格式转换 · 工具箱</title>
+<meta name="description" content="批量把 Apple ID 账号转换成带密保问题标签的格式，生日自动补零。纯浏览器本地转换，不上传、不保存。">
+<style>
+  :root{
+    color-scheme:dark;
+    --bg:#07090f; --panel:rgba(255,255,255,.04); --panel2:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.10); --text:#f5f7fc; --muted:#9aa7bd; --faint:#64748f;
+    --pink:#ff7ab6; --green:#3ddc97; --red:#ff6b6b; --gold:#e8c476;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    background:
+      radial-gradient(960px 540px at 10% -12%, rgba(255,122,182,.18), transparent 62%),
+      radial-gradient(880px 520px at 94% -6%, rgba(139,124,255,.20), transparent 58%),
+      var(--bg);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{width:min(1120px,100% - 40px); margin:0 auto; padding:0 0 72px}
+  header{display:flex; align-items:center; justify-content:space-between; padding:26px 0 8px}
+  .back{
+    display:inline-flex; align-items:center; gap:8px; color:var(--muted); text-decoration:none; font-size:14px;
+    padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); transition:.2s;
+  }
+  .back:hover{color:var(--text); border-color:rgba(255,255,255,.28); background:var(--panel2)}
+  .privacy{
+    display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--green);
+    border:1px solid rgba(61,220,151,.4); background:rgba(61,220,151,.07);
+    padding:8px 15px; border-radius:999px; letter-spacing:.06em;
+  }
+  .privacy i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  .hero{text-align:center; padding:52px 0 36px}
+  .icon{
+    width:72px; height:72px; margin:0 auto 22px; border-radius:21px; display:grid; place-items:center; font-size:36px;
+    background:rgba(255,122,182,.12); border:1px solid rgba(255,122,182,.38);
+    box-shadow:0 18px 42px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
+  }
+  h1{margin:0; font-size:clamp(34px,6vw,52px); font-weight:800; letter-spacing:.02em}
+  .hero p{margin:16px auto 0; max-width:640px; color:var(--muted); font-size:15.5px; line-height:1.75}
+  .hero p b{color:var(--text); font-weight:600}
+
+  .format{
+    max-width:920px; margin:34px auto 0; text-align:left;
+    background:rgba(13,17,28,.72); border:1px solid var(--line); border-radius:18px; padding:20px 24px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:2.05; overflow-x:auto; white-space:nowrap;
+  }
+  .format .lbl{font-family:inherit; font-size:12px; letter-spacing:.24em; color:var(--faint); margin-right:14px}
+  .format .in{color:var(--muted)}
+  .format .add{color:var(--pink); font-weight:700}
+  .format .fix{color:var(--gold); font-weight:700}
+
+  .panels{display:grid; grid-template-columns:1fr 1fr; gap:18px; margin-top:36px}
+  .panel{
+    background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid var(--line); border-radius:22px; padding:22px;
+  }
+  .panel-head{display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; flex-wrap:wrap; gap:10px}
+  .panel-head h2{margin:0; font-size:16px; letter-spacing:.05em}
+  .panel-head .hint{font-size:12.5px; color:var(--faint)}
+  textarea{
+    width:100%; height:320px; resize:vertical; border-radius:14px; outline:0;
+    background:rgba(7,10,17,.85); border:1px solid var(--line); color:var(--text);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:1.85;
+    padding:16px; transition:border-color .2s;
+  }
+  textarea:focus{border-color:rgba(255,122,182,.6)}
+  textarea::placeholder{color:#46536a}
+  textarea[readonly]{color:#cfe8d8}
+  .actions{display:flex; gap:10px; flex-wrap:wrap; margin-top:16px}
+  .btn{
+    font-family:inherit; font-size:14px; cursor:pointer; color:var(--text);
+    border:1px solid var(--line); background:var(--panel); border-radius:11px; padding:10px 18px; transition:.2s;
+  }
+  .btn:hover{background:var(--panel2); border-color:rgba(255,255,255,.28)}
+  .btn:disabled{opacity:.38; cursor:not-allowed}
+  .btn.primary{
+    background:linear-gradient(135deg,#ff7ab6,#c44dff); border-color:transparent; font-weight:700;
+    box-shadow:0 12px 30px rgba(220,80,180,.32);
+  }
+  .btn.primary:hover{filter:brightness(1.1)}
+  .btn.ok{color:var(--green); border-color:rgba(61,220,151,.55)}
+
+  .stats{display:flex; gap:12px; flex-wrap:wrap; margin-top:20px}
+  .stat{
+    flex:1; min-width:130px; text-align:center; padding:16px 10px;
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+  }
+  .stat b{display:block; font-size:26px; line-height:1.15}
+  .stat span{font-size:12.5px; color:var(--faint); letter-spacing:.14em}
+  .stat.good b{color:var(--green)} .stat.bad b{color:var(--red)}
+
+  .errors{
+    display:none; margin-top:18px; border:1px solid rgba(255,107,107,.4); background:rgba(255,107,107,.06);
+    border-radius:16px; padding:18px 22px;
+  }
+  .errors h3{margin:0 0 10px; font-size:15px; color:var(--red)}
+  .errors ul{margin:0; padding-left:20px; color:var(--muted); font-size:13.5px; line-height:1.9;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all}
+
+  .notes{margin-top:36px; color:var(--muted); font-size:14px; line-height:2}
+  .notes b{color:var(--text)}
+  footer{margin-top:56px; text-align:center; color:var(--faint); font-size:13px; line-height:2}
+  footer a{color:var(--muted); text-decoration:none}
+  footer a:hover{color:var(--text)}
+  @media(max-width:820px){ .panels{grid-template-columns:1fr} textarea{height:240px} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← 返回工具箱</a>
+    <span class="privacy"><i></i>纯本地转换 · 不上传 · 不保存</span>
+  </header>
+
+  <section class="hero">
+    <div class="icon">🍎</div>
+    <h1>Apple ID 格式转换</h1>
+    <p>粘贴账号，自动补全<b>密保问题标签</b>并把生日<b>补零</b>。支持批量，一行一个，输入即实时转换。</p>
+    <div class="format">
+      <div><span class="lbl">输入</span><span class="in">邮箱----密码----答案1----答案2----答案3----1926/2/28</span></div>
+      <div><span class="lbl">输出</span><span class="in">邮箱----密码----</span><span class="add">朋友</span><span class="in">----答案1----</span><span class="add">工作</span><span class="in">----答案2----</span><span class="add">父母</span><span class="in">----答案3----</span><span class="fix">1926/02/28</span></div>
+    </div>
+  </section>
+
+  <div class="panels">
+    <section class="panel">
+      <div class="panel-head"><h2>输入</h2><span class="hint">一行一个账号，字段用 ---- 分隔</span></div>
+      <textarea id="input" spellcheck="false" placeholder="maurer.gernot@gmx.at----j4WH42122pcD----7x733z----RD733Nb----NxT127H----1926/2/28&#10;一行一个，批量粘贴到这里…"></textarea>
+      <div class="actions">
+        <button class="btn" id="sample">填入示例</button>
+        <button class="btn" id="clear">清空</button>
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-head"><h2>转换结果</h2><span class="hint" id="outHint">等待输入…</span></div>
+      <textarea id="output" readonly spellcheck="false" placeholder="转换结果会出现在这里"></textarea>
+      <div class="actions">
+        <button class="btn primary" id="copy" disabled>复制全部结果</button>
+        <button class="btn" id="download" disabled>下载 TXT</button>
+      </div>
+    </section>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><b id="stTotal">0</b><span>总行数</span></div>
+    <div class="stat good"><b id="stOk">0</b><span>转换成功</span></div>
+    <div class="stat bad"><b id="stBad">0</b><span>格式错误</span></div>
+  </div>
+
+  <div class="errors" id="errors">
+    <h3>⚠ 以下行格式不正确，已跳过（不影响其它行）</h3>
+    <ul id="errorList"></ul>
+  </div>
+
+  <div class="notes">
+    <b>转换规则</b><br>
+    · 输入 6 段：邮箱----密码----答案1----答案2----答案3----生日 → 自动插入「朋友 / 工作 / 父母」三个密保问题标签<br>
+    · 生日自动补零：1926/2/28 → 1926/02/28（也认 1926-2-28、1926.2.28 写法，统一输出 / 分隔）<br>
+    · 已经是转换后 9 段格式的行不会重复加标签，只做日期补零，可以放心重复粘贴<br>
+    · 全部在浏览器本地完成，页面不发任何网络请求，关掉页面数据即消失
+  </div>
+
+  <footer>
+    <a href="../">🧰 工具箱</a> · <a href="../totp/">2FA 验证码</a> · <a href="../doh/">DoH 服务器大全</a>
+  </footer>
+</div>
+
+<script>
+  var LABELS = ['朋友', '工作', '父母'];
+  var SAMPLE = 'maurer.gernot@gmx.at----j4WH42122pcD----7x733z----RD733Nb----NxT127H----1926/2/28';
+
+  var input = document.getElementById('input');
+  var output = document.getElementById('output');
+  var copyBtn = document.getElementById('copy');
+  var dlBtn = document.getElementById('download');
+  var outHint = document.getElementById('outHint');
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function normalizeDate(s) {
+    var m = s.match(/^(\d{4})[\/\-.](\d{1,2})[\/\-.](\d{1,2})$/);
+    if (!m) m = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (!m) return null;
+    var y = +m[1], mo = +m[2], d = +m[3];
+    if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return y + '/' + pad(mo) + '/' + pad(d);
+  }
+
+  function convertLine(raw) {
+    var parts = raw.split('----').map(function (p) { return p.trim(); });
+    if (parts.some(function (p) { return p === ''; })) return { error: '有空字段' };
+    var date;
+    if (parts.length === 6) {
+      date = normalizeDate(parts[5]);
+      if (!date) return { error: '生日格式不对：' + parts[5] };
+      return { ok: [parts[0], parts[1], LABELS[0], parts[2], LABELS[1], parts[3], LABELS[2], parts[4], date].join('----') };
+    }
+    if (parts.length === 9) {
+      date = normalizeDate(parts[8]);
+      if (!date) return { error: '生日格式不对：' + parts[8] };
+      parts[8] = date;
+      return { ok: parts.join('----') };
+    }
+    return { error: '应为 6 段（未转换）或 9 段（已转换），实际 ' + parts.length + ' 段' };
+  }
+
+  function convert() {
+    var lines = input.value.split(/\r?\n/);
+    var out = [], errs = [], total = 0;
+    lines.forEach(function (line, i) {
+      if (!line.trim()) return;
+      total++;
+      var r = convertLine(line.trim());
+      if (r.ok) out.push(r.ok);
+      else errs.push({ line: i + 1, msg: r.error, raw: line.trim() });
+    });
+    output.value = out.join('\n');
+    document.getElementById('stTotal').textContent = total;
+    document.getElementById('stOk').textContent = out.length;
+    document.getElementById('stBad').textContent = errs.length;
+    copyBtn.disabled = dlBtn.disabled = out.length === 0;
+    outHint.textContent = total === 0 ? '等待输入…'
+      : '已转换 ' + out.length + ' / ' + total + ' 行';
+    var box = document.getElementById('errors');
+    var list = document.getElementById('errorList');
+    list.innerHTML = '';
+    errs.slice(0, 50).forEach(function (e) {
+      var li = document.createElement('li');
+      li.textContent = '第 ' + e.line + ' 行：' + e.msg + ' ｜ ' + e.raw;
+      list.appendChild(li);
+    });
+    if (errs.length > 50) {
+      var li = document.createElement('li');
+      li.textContent = '…还有 ' + (errs.length - 50) + ' 行错误未列出';
+      list.appendChild(li);
+    }
+    box.style.display = errs.length ? 'block' : 'none';
+  }
+
+  input.addEventListener('input', convert);
+  document.getElementById('sample').addEventListener('click', function () {
+    input.value = SAMPLE + '\n' + SAMPLE.replace('maurer.gernot', 'example.user').replace('1926/2/28', '1990-11-3');
+    convert();
+  });
+  document.getElementById('clear').addEventListener('click', function () {
+    input.value = ''; convert(); input.focus();
+  });
+  copyBtn.addEventListener('click', function () {
+    var done = function () {
+      var old = copyBtn.textContent;
+      copyBtn.textContent = '已复制 ✓'; copyBtn.classList.add('ok');
+      setTimeout(function () { copyBtn.textContent = old; copyBtn.classList.remove('ok'); }, 1600);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(output.value).then(done, function () {
+        output.select(); document.execCommand('copy'); done();
+      });
+    } else {
+      output.select(); document.execCommand('copy'); done();
+    }
+  });
+  dlBtn.addEventListener('click', function () {
+    var blob = new Blob([output.value + '\n'], { type: 'text/plain;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'apple-id-converted.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  });
+  convert();
+</script>
+</body>
+</html>
