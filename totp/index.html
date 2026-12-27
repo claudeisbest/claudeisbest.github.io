@@ -6,7 +6,8 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
 <title>2FA 验证码 · 工具箱</title>
-<meta name="description" content="在浏览器本地一次生成当前和下一个 TOTP 验证码，绑定 AWS MFA 时不用等 30 秒刷新。纯本地计算，不联网、不保存密钥。">
+<link rel="icon" type="image/webp" href="data:image/webp;base64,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">
+<meta name="description" content="在浏览器本地一次生成当前和下一个 TOTP 验证码，绑定 AWS MFA 时不用等 30 秒刷新。纯本地计算，不联网；历史记录只存本机浏览器，最多 10 条。">
 <style>
   :root{
     color-scheme:dark;
@@ -39,19 +40,19 @@
   }
   .privacy i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
 
-  .hero{text-align:center; padding:52px 0 36px}
+  .hero{text-align:center; padding:26px 0 6px}
   .icon{
-    width:72px; height:72px; margin:0 auto 22px; border-radius:21px; display:grid; place-items:center; font-size:36px;
+    width:54px; height:54px; margin:0 auto 14px; border-radius:16px; display:grid; place-items:center; font-size:27px;
     background:rgba(139,124,255,.14); border:1px solid rgba(139,124,255,.38);
     box-shadow:0 18px 42px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
   }
-  h1{margin:0; font-size:clamp(34px,6vw,52px); font-weight:800; letter-spacing:.02em}
-  .hero p{margin:16px auto 0; max-width:640px; color:var(--muted); font-size:15.5px; line-height:1.75}
+  h1{margin:0; font-size:clamp(30px,5vw,40px); font-weight:800; letter-spacing:.02em}
+  .hero p{margin:10px auto 0; max-width:680px; color:var(--muted); font-size:14.5px; line-height:1.7}
   .hero p b{color:var(--text); font-weight:600}
   .hero code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px; color:var(--violet-soft)}
 
   .format{
-    max-width:920px; margin:34px auto 0; text-align:left;
+    max-width:880px; margin:18px auto 0; text-align:left;
     background:rgba(13,17,28,.72); border:1px solid var(--line); border-radius:18px; padding:20px 24px;
     font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:2.05; overflow-x:auto; white-space:nowrap;
   }
@@ -61,7 +62,7 @@
   .format .fix{color:var(--gold); font-weight:700}
 
   .panel{
-    max-width:880px; margin:36px auto 0;
+    max-width:880px; margin:20px auto 0;
     background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
     border:1px solid var(--line); border-radius:22px; padding:22px;
   }
@@ -135,6 +136,25 @@
   }
   .note strong{color:#fff}
 
+  .history-head{display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-bottom:6px}
+  .history-head h2{margin:0; font-size:16px; letter-spacing:.05em}
+  .history-head .hint{font-size:12.5px; color:var(--faint)}
+  .history-empty{color:var(--faint); font-size:14px; text-align:center; padding:22px 0 10px}
+  .history-item{
+    display:flex; align-items:center; gap:14px; padding:14px 16px; margin-top:10px;
+    border:1px solid var(--line); border-radius:15px;
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.015));
+  }
+  .history-main{flex:1; min-width:0}
+  .history-main b{display:block; font-size:14.5px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .history-main span{display:block; margin-top:3px; font-size:12.5px; color:var(--muted);
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  .history-item button{padding:8px 14px; font-size:13px}
+  .history-item .use{color:var(--violet-soft); border-color:rgba(139,124,255,.5); background:rgba(139,124,255,.10)}
+  .history-item .del{color:var(--muted)}
+  .history-item .del:hover{color:var(--red); border-color:rgba(255,107,107,.5)}
+  @media(max-width:640px){ .history-item{flex-wrap:wrap} .history-main{flex-basis:100%} }
+
   .notes{max-width:880px; margin:36px auto 0; color:var(--muted); font-size:14px; line-height:2; text-align:center}
   footer{margin-top:56px; text-align:center; color:var(--faint); font-size:13px; line-height:2}
   footer a{color:var(--muted); text-decoration:none}
@@ -152,17 +172,13 @@
 <div class="wrap">
   <header>
     <a class="back" href="../">← 返回工具箱</a>
-    <span class="privacy"><i></i>纯本地计算 · 不联网 · 不保存密钥</span>
+    <span class="privacy"><i></i>纯本地计算 · 不联网 · 历史只存本机</span>
   </header>
 
   <section class="hero">
     <div class="icon">🔐</div>
     <h1>2FA 验证码</h1>
     <p>TOTP 双码生成器：输入 Secret Key 或 <code>otpauth://</code> 链接，一次生成<b>当前</b>和<b>下一个</b>验证码。绑定 AWS MFA 要连输两个码时，不用再等 30 秒刷新。</p>
-    <div class="format">
-      <div><span class="lbl">输入</span><span class="in">Secret Key 或 otpauth:// 链接</span></div>
-      <div><span class="lbl">输出</span><span class="add">当前验证码</span><span class="in">（填第 1 个框）＋ </span><span class="fix">下一个验证码</span><span class="in">（填第 2 个框）</span></div>
-    </div>
   </section>
 
   <section class="panel" aria-label="TOTP 生成器">
@@ -225,10 +241,24 @@
 
     <div class="note">
       <strong>密钥不会离开这台设备。</strong>
-      计算全部在浏览器本地完成；页面用 CSP 禁止了联网请求，也不把密钥存进 localStorage，刷新页面即消失。
-      输入前请核对地址栏域名是你自己的站点。
+      计算全部在浏览器本地完成，页面用 CSP 禁止了联网请求；历史记录只存在这台设备的浏览器缓存里（最多 10 条），不上传。
+      共用电脑请用完点「清空历史」。输入前请核对地址栏域名是你自己的站点。
     </div>
   </section>
+
+  <section class="panel" aria-label="历史记录">
+    <div class="history-head">
+      <h2>🕘 历史记录</h2>
+      <span class="hint">只存这台设备的浏览器缓存 · 最多 10 条 · 不上传</span>
+      <button id="clearHistory" type="button">清空历史</button>
+    </div>
+    <div id="historyList"></div>
+    <div class="history-empty" id="historyEmpty">暂无历史记录，生成一次验证码后会自动保存到这里，点「使用」即可再次生成。</div>
+  </section>
+    <div class="format" aria-label="输入输出说明">
+      <div><span class="lbl">输入</span><span class="in">Secret Key 或 otpauth:// 链接</span></div>
+      <div><span class="lbl">输出</span><span class="add">当前验证码</span><span class="in">（填第 1 个框）＋ </span><span class="fix">下一个验证码</span><span class="in">（填第 2 个框）</span></div>
+    </div>
 
   <div class="notes">绑定完成后，日常登录只需要当前验证码。建议同时绑定一个备用 MFA 设备，防止手机丢失后被锁在账号外。</div>
 
@@ -289,8 +319,11 @@ function parseInput(raw) {
     const algoRaw = (url.searchParams.get("algorithm") || "SHA1").toUpperCase().replace("-", "");
     const algorithm = { SHA1: "SHA-1", SHA256: "SHA-256", SHA512: "SHA-512" }[algoRaw];
     if (!algorithm) throw new Error("不支持的算法：" + algoRaw);
+    const label = url.searchParams.get("issuer") ||
+      decodeURIComponent(url.pathname.replace(/^\//, "")).trim();
     return {
       secret,
+      label: label || "",
       algorithm,
       digits: Number(url.searchParams.get("digits") || 6),
       period: Number(url.searchParams.get("period") || 30),
@@ -309,6 +342,76 @@ const els = {
   copyCurrent: $("copyCurrent"), copyNext: $("copyNext"), copyBoth: $("copyBoth"),
   remainingText: $("remainingText"), validText: $("validText"), progressBar: $("progressBar")
 };
+
+const HISTORY_KEY = "totp-history-v1";
+const HISTORY_MAX = 10;
+let historySaveTimer = null;
+let suppressHistorySave = false;
+
+function loadHistory() {
+  try {
+    const list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]");
+    return Array.isArray(list) ? list.filter((it) => it && typeof it.secret === "string" && it.secret) : [];
+  } catch { return []; }
+}
+function saveHistory(list) {
+  try { localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, HISTORY_MAX))); } catch {}
+}
+function renderHistory() {
+  const list = loadHistory();
+  const box = $("historyList");
+  box.innerHTML = "";
+  $("historyEmpty").style.display = list.length ? "none" : "block";
+  $("clearHistory").disabled = !list.length;
+  list.forEach((item, idx) => {
+    const row = document.createElement("div");
+    row.className = "history-item";
+    const main = document.createElement("div");
+    main.className = "history-main";
+    const title = document.createElement("b");
+    title.textContent = item.label || "未命名密钥";
+    const meta = document.createElement("span");
+    const clean = String(item.secret).toUpperCase().replace(/[\s-]/g, "");
+    const when = item.ts ? new Date(item.ts).toLocaleString("zh-CN", { month: "numeric", day: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }) : "";
+    meta.textContent = "••••" + clean.slice(-4) + " · " + item.algorithm + " / " + item.digits + " 位 / " + item.period + " 秒" + (when ? " · " + when : "");
+    main.append(title, meta);
+    const use = document.createElement("button");
+    use.type = "button"; use.className = "use"; use.textContent = "使用";
+    use.addEventListener("click", () => {
+      suppressHistorySave = false;
+      els.secret.value = item.input || item.secret;
+      els.secret.type = "password";
+      els.toggle.textContent = "显示";
+      ensureOption(els.algorithm, item.algorithm, item.algorithm);
+      ensureOption(els.digits, item.digits, item.digits + " 位");
+      ensureOption(els.period, item.period, item.period + " 秒");
+      lastCounter = null;
+      update();
+      document.querySelector(".panel").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    const del = document.createElement("button");
+    del.type = "button"; del.className = "del"; del.textContent = "删除";
+    del.addEventListener("click", () => {
+      const cur = loadHistory();
+      cur.splice(idx, 1);
+      saveHistory(cur);
+      renderHistory();
+    });
+    row.append(main, use, del);
+    box.appendChild(row);
+  });
+}
+function scheduleHistorySave(entry) {
+  if (suppressHistorySave) return;
+  clearTimeout(historySaveTimer);
+  historySaveTimer = setTimeout(() => {
+    const keyOf = (it) => [String(it.secret).toUpperCase().replace(/[\s-]/g, ""), it.algorithm, it.digits, it.period].join("|");
+    const list = loadHistory().filter((it) => keyOf(it) !== keyOf(entry));
+    list.unshift(entry);
+    saveHistory(list);
+    renderHistory();
+  }, 1200);
+}
 
 let codes = { current: "", next: "" };
 let lastCounter = null;
@@ -373,6 +476,13 @@ async function update() {
     lastCounter = counter;
     setCodes(current, next);
     setStatus("已生成。当前码填第一个框，下一个码填第二个框。", "ok");
+    const cleanSecret = String(parsed.secret).toUpperCase().replace(/[\s-]/g, "");
+    scheduleHistorySave({
+      input: raw.trim(),
+      secret: parsed.secret,
+      label: parsed.label || ("密钥 ••••" + cleanSecret.slice(-4)),
+      algorithm, digits, period, ts: Date.now()
+    });
   } catch (err) {
     if (seq !== updateSeq) return;
     lastCounter = null;
@@ -420,6 +530,7 @@ async function copyText(text, button) {
 }
 
 els.secret.addEventListener("input", () => {
+  suppressHistorySave = false;
   clearTimeout(debounceTimer);
   debounceTimer = setTimeout(update, 150);
 });
@@ -433,6 +544,7 @@ els.toggle.addEventListener("click", () => {
   els.secret.focus();
 });
 els.clear.addEventListener("click", () => {
+  clearTimeout(historySaveTimer);
   els.secret.value = "";
   els.secret.type = "password";
   els.toggle.textContent = "显示";
@@ -440,6 +552,8 @@ els.clear.addEventListener("click", () => {
   els.secret.focus();
 });
 els.demo.addEventListener("click", () => {
+  suppressHistorySave = true;
+  clearTimeout(historySaveTimer);
   els.secret.value = "GEZDGNBVGY3TQOJQGEZDGNBVGY3TQOJQ";
   els.algorithm.value = "SHA-1";
   els.digits.value = "6";
@@ -452,7 +566,17 @@ els.copyNext.addEventListener("click", () => copyText(codes.next, els.copyNext))
 els.copyBoth.addEventListener("click", () => copyText(codes.current + "\n" + codes.next, els.copyBoth));
 window.addEventListener("beforeunload", () => { els.secret.value = ""; });
 
+$("clearHistory").addEventListener("click", () => {
+  if (!loadHistory().length) return;
+  if (!confirm("确定清空全部历史记录？密钥会从这台设备的浏览器缓存里删掉。")) return;
+  clearTimeout(historySaveTimer);
+  try { localStorage.removeItem(HISTORY_KEY); } catch {}
+  renderHistory();
+  setStatus("历史记录已清空。", "ok");
+});
+
 setCodes("", "");
+renderHistory();
 tick();
 setInterval(tick, 200);
 els.secret.focus();
