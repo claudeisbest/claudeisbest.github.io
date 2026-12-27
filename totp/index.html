@@ -5,134 +5,165 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'">
-<title>TOTP 双码生成器</title>
-<meta name="description" content="在浏览器本地一次生成当前和下一个 TOTP 验证码，绑定 AWS MFA 时不用等 30 秒刷新。">
+<title>2FA 验证码 · 工具箱</title>
+<meta name="description" content="在浏览器本地一次生成当前和下一个 TOTP 验证码，绑定 AWS MFA 时不用等 30 秒刷新。纯本地计算，不联网、不保存密钥。">
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b0f17;
-    --card: rgba(20, 27, 41, .88);
-    --card-2: rgba(255, 255, 255, .045);
-    --line: rgba(255, 255, 255, .11);
-    --text: #f4f7fb;
-    --muted: #9aa8bc;
-    --accent: #ff9900;
-    --accent-2: #ffb84d;
-    --green: #3ddc97;
-    --red: #ff6b6b;
-    --radius: 20px;
+  :root{
+    color-scheme:dark;
+    --bg:#07090f; --panel:rgba(255,255,255,.04); --panel2:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.10); --text:#f5f7fc; --muted:#9aa7bd; --faint:#64748f;
+    --violet:#8b7cff; --violet-soft:#b3a8ff; --cyan:#4fd8e8;
+    --green:#3ddc97; --red:#ff6b6b; --gold:#e8c476;
   }
-  * { box-sizing: border-box; }
-  html, body { margin: 0; min-height: 100%; }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  *{box-sizing:border-box}
+  body{
+    margin:0; min-height:100vh; color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
     background:
-      radial-gradient(900px 520px at 15% -10%, rgba(255, 153, 0, .20), transparent 60%),
-      radial-gradient(800px 520px at 95% 0%, rgba(61, 220, 151, .13), transparent 55%),
+      radial-gradient(960px 540px at 10% -12%, rgba(139,124,255,.22), transparent 62%),
+      radial-gradient(880px 520px at 94% -6%, rgba(79,216,232,.14), transparent 58%),
       var(--bg);
-    color: var(--text);
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
-    padding: 40px 16px 56px;
+    -webkit-font-smoothing:antialiased;
   }
-  main { width: min(760px, 100%); }
-  .badge {
-    display: inline-flex; align-items: center; gap: 8px;
-    padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px;
-    background: var(--card-2); color: var(--muted); font-size: 13px;
+  .wrap{width:min(1120px,100% - 40px); margin:0 auto; padding:0 0 72px}
+  header{display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; padding:26px 0 8px}
+  .back{
+    display:inline-flex; align-items:center; gap:8px; color:var(--muted); text-decoration:none; font-size:14px;
+    padding:9px 16px; border-radius:999px; border:1px solid var(--line); background:var(--panel); transition:.2s;
   }
-  .badge .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 10px var(--green); }
-  h1 { font-size: clamp(30px, 6vw, 44px); line-height: 1.15; margin: 18px 0 10px; letter-spacing: -.02em; }
-  .sub { color: var(--muted); font-size: 16px; line-height: 1.65; margin: 0 0 26px; }
-  .sub strong { color: var(--text); }
-  .panel {
-    background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
-    padding: 22px; box-shadow: 0 24px 60px rgba(0,0,0,.38); backdrop-filter: blur(14px);
+  .back:hover{color:var(--text); border-color:rgba(255,255,255,.28); background:var(--panel2)}
+  .privacy{
+    display:inline-flex; align-items:center; gap:8px; font-size:12.5px; color:var(--green);
+    border:1px solid rgba(61,220,151,.4); background:rgba(61,220,151,.07);
+    padding:8px 15px; border-radius:999px; letter-spacing:.06em;
   }
-  label.field-label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 9px; }
-  .input-row { display: flex; gap: 9px; }
-  input[type="password"], input[type="text"] {
-    flex: 1; min-width: 0; height: 50px; padding: 0 15px;
-    border-radius: 13px; border: 1px solid var(--line);
-    background: rgba(0,0,0,.28); color: var(--text);
-    font-size: 16px; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    outline: none;
+  .privacy i{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+
+  .hero{text-align:center; padding:52px 0 36px}
+  .icon{
+    width:72px; height:72px; margin:0 auto 22px; border-radius:21px; display:grid; place-items:center; font-size:36px;
+    background:rgba(139,124,255,.14); border:1px solid rgba(139,124,255,.38);
+    box-shadow:0 18px 42px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.16);
   }
-  input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,153,0,.18); }
-  button {
-    font: inherit; cursor: pointer; border-radius: 13px;
-    border: 1px solid var(--line); background: var(--card-2); color: var(--text);
-    padding: 0 16px; height: 50px; white-space: nowrap; transition: .15s ease;
+  h1{margin:0; font-size:clamp(34px,6vw,52px); font-weight:800; letter-spacing:.02em}
+  .hero p{margin:16px auto 0; max-width:640px; color:var(--muted); font-size:15.5px; line-height:1.75}
+  .hero p b{color:var(--text); font-weight:600}
+  .hero code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:14px; color:var(--violet-soft)}
+
+  .format{
+    max-width:920px; margin:34px auto 0; text-align:left;
+    background:rgba(13,17,28,.72); border:1px solid var(--line); border-radius:18px; padding:20px 24px;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:13.5px; line-height:2.05; overflow-x:auto; white-space:nowrap;
   }
-  button:hover:not(:disabled) { border-color: rgba(255,255,255,.28); background: rgba(255,255,255,.08); }
-  button:disabled { opacity: .42; cursor: not-allowed; }
-  button.primary {
-    background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    border-color: transparent; color: #201300; font-weight: 700;
+  .format .lbl{font-size:12px; letter-spacing:.24em; color:var(--faint); margin-right:14px}
+  .format .in{color:var(--muted)}
+  .format .add{color:var(--violet-soft); font-weight:700}
+  .format .fix{color:var(--gold); font-weight:700}
+
+  .panel{
+    max-width:880px; margin:36px auto 0;
+    background:linear-gradient(165deg,rgba(255,255,255,.06),rgba(255,255,255,.02));
+    border:1px solid var(--line); border-radius:22px; padding:22px;
   }
-  button.primary:hover:not(:disabled) { filter: brightness(1.06); background: linear-gradient(135deg, var(--accent), var(--accent-2)); }
-  .settings {
-    display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-top: 16px;
+  label.field-label{display:block; font-size:14px; font-weight:600; letter-spacing:.05em; margin-bottom:12px}
+  .input-row{display:flex; gap:10px}
+  input[type="password"], input[type="text"]{
+    flex:1; min-width:0; height:50px; padding:0 16px; border-radius:14px; outline:0;
+    background:rgba(7,10,17,.85); border:1px solid var(--line); color:var(--text);
+    font-size:16px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    transition:border-color .2s;
   }
-  .setting { display: flex; flex-direction: column; gap: 6px; }
-  .setting span { font-size: 12px; color: var(--muted); }
-  select {
-    height: 40px; padding: 0 10px; border-radius: 11px;
-    border: 1px solid var(--line); background: rgba(0,0,0,.28); color: var(--text); font: inherit;
+  input:focus{border-color:rgba(139,124,255,.65)}
+  input::placeholder{color:#46536a}
+  button{
+    font-family:inherit; font-size:14px; cursor:pointer; color:var(--text); white-space:nowrap;
+    border:1px solid var(--line); background:var(--panel); border-radius:11px; padding:10px 18px; transition:.2s;
   }
-  .settings .spacer { flex: 1; }
-  .settings button { height: 40px; font-size: 14px; }
-  .status { min-height: 22px; margin-top: 13px; font-size: 14px; color: var(--muted); }
-  .status.error { color: var(--red); }
-  .status.ok { color: var(--green); }
-  .codes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
-  .code-card {
-    border: 1px solid var(--line); border-radius: 17px; padding: 18px;
-    background: linear-gradient(180deg, rgba(255,255,255,.055), rgba(255,255,255,.02));
+  button:hover:not(:disabled){background:var(--panel2); border-color:rgba(255,255,255,.28)}
+  button:disabled{opacity:.38; cursor:not-allowed}
+  button.primary{
+    background:linear-gradient(135deg,#8b7cff,#c44dff); border-color:transparent; font-weight:700;
+    box-shadow:0 12px 30px rgba(139,124,255,.32);
   }
-  .code-card.next { border-style: dashed; }
-  .code-card .name { font-size: 13px; color: var(--muted); display: flex; justify-content: space-between; gap: 8px; }
-  .code-card .name b { color: var(--accent-2); font-weight: 600; }
-  .code {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: clamp(36px, 8vw, 52px); font-weight: 700; letter-spacing: .12em;
-    margin: 12px 0 14px; line-height: 1;
+  button.primary:hover:not(:disabled){filter:brightness(1.1); background:linear-gradient(135deg,#8b7cff,#c44dff)}
+
+  .settings{display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-top:16px}
+  .setting{display:flex; flex-direction:column; gap:6px}
+  .setting span{font-size:12px; color:var(--faint); letter-spacing:.1em}
+  select{
+    height:40px; padding:0 10px; border-radius:11px; outline:0;
+    border:1px solid var(--line); background:rgba(7,10,17,.85); color:var(--text); font:inherit; font-size:14px;
   }
-  .code-card button { width: 100%; height: 43px; }
-  .progress-wrap { margin-top: 18px; }
-  .progress-meta { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); margin-bottom: 8px; }
-  .progress { height: 8px; border-radius: 999px; background: rgba(255,255,255,.09); overflow: hidden; }
-  .progress > div {
-    height: 100%; width: 100%; border-radius: inherit;
-    background: linear-gradient(90deg, var(--green), var(--accent));
-    transition: width .2s linear;
+  select:focus{border-color:rgba(139,124,255,.65)}
+  .settings .spacer{flex:1}
+  .settings button{height:40px}
+
+  .status{min-height:22px; margin-top:14px; font-size:14px; color:var(--muted)}
+  .status.error{color:var(--red)}
+  .status.ok{color:var(--green)}
+
+  .codes{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:8px}
+  .code-card{
+    border:1px solid var(--line); border-radius:17px; padding:18px;
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.02));
   }
-  .actions { display: flex; gap: 10px; margin-top: 18px; }
-  .actions button { flex: 1; }
-  .note {
-    margin-top: 18px; padding: 16px 18px; border-radius: 16px;
-    border: 1px solid rgba(61,220,151,.28); background: rgba(61,220,151,.07);
-    color: #c9e9da; font-size: 14px; line-height: 1.7;
+  .code-card.next{border-style:dashed; border-color:rgba(139,124,255,.45)}
+  .code-card .name{font-size:13px; color:var(--muted); display:flex; justify-content:space-between; gap:8px}
+  .code-card .name b{color:var(--violet-soft); font-weight:600}
+  .code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    font-size:clamp(36px,8vw,52px); font-weight:700; letter-spacing:.12em;
+    margin:12px 0 14px; line-height:1;
   }
-  .note strong { color: #fff; }
-  footer { color: var(--muted); font-size: 13px; line-height: 1.7; margin-top: 20px; text-align: center; }
-  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
-  @media (max-width: 600px) {
-    body { padding-top: 24px; }
-    .panel { padding: 17px; }
-    .codes { grid-template-columns: 1fr; }
-    .input-row { flex-wrap: wrap; }
-    .input-row input { flex-basis: 100%; }
-    .input-row button { flex: 1; }
+  .code-card button{width:100%}
+
+  .progress-wrap{margin-top:18px}
+  .progress-meta{display:flex; justify-content:space-between; gap:10px; font-size:13px; color:var(--muted); margin-bottom:8px}
+  .progress{height:8px; border-radius:999px; background:rgba(255,255,255,.09); overflow:hidden}
+  .progress > div{
+    height:100%; width:100%; border-radius:inherit;
+    background:linear-gradient(90deg,var(--green),var(--violet));
+    transition:width .2s linear;
+  }
+  .actions{display:flex; gap:10px; margin-top:18px}
+  .actions button{flex:1; padding:13px 18px}
+
+  .note{
+    margin-top:18px; padding:16px 18px; border-radius:16px;
+    border:1px solid rgba(61,220,151,.28); background:rgba(61,220,151,.07);
+    color:#c9e9da; font-size:14px; line-height:1.7;
+  }
+  .note strong{color:#fff}
+
+  .notes{max-width:880px; margin:36px auto 0; color:var(--muted); font-size:14px; line-height:2; text-align:center}
+  footer{margin-top:56px; text-align:center; color:var(--faint); font-size:13px; line-height:2}
+  footer a{color:var(--muted); text-decoration:none}
+  footer a:hover{color:var(--text)}
+  @media(max-width:640px){
+    .codes{grid-template-columns:1fr}
+    .input-row{flex-wrap:wrap}
+    .input-row input{flex-basis:100%}
+    .input-row button{flex:1}
+    .panel{padding:18px}
   }
 </style>
 </head>
 <body>
-<main>
-  <span class="badge"><span class="dot"></span>纯本地计算 · 不联网 · 不保存密钥</span>
-  <h1>TOTP 双码生成器</h1>
-  <p class="sub">输入 Secret Key 或 <code>otpauth://</code> 链接，一次生成<strong>当前</strong>和<strong>下一个</strong>验证码。绑定 AWS MFA 要连输两个码时，不用再等 30 秒刷新。</p>
+<div class="wrap">
+  <header>
+    <a class="back" href="../">← 返回工具箱</a>
+    <span class="privacy"><i></i>纯本地计算 · 不联网 · 不保存密钥</span>
+  </header>
+
+  <section class="hero">
+    <div class="icon">🔐</div>
+    <h1>2FA 验证码</h1>
+    <p>TOTP 双码生成器：输入 Secret Key 或 <code>otpauth://</code> 链接，一次生成<b>当前</b>和<b>下一个</b>验证码。绑定 AWS MFA 要连输两个码时，不用再等 30 秒刷新。</p>
+    <div class="format">
+      <div><span class="lbl">输入</span><span class="in">Secret Key 或 otpauth:// 链接</span></div>
+      <div><span class="lbl">输出</span><span class="add">当前验证码</span><span class="in">（填第 1 个框）＋ </span><span class="fix">下一个验证码</span><span class="in">（填第 2 个框）</span></div>
+    </div>
+  </section>
 
   <section class="panel" aria-label="TOTP 生成器">
     <label class="field-label" for="secret">Secret Key / otpauth 链接</label>
@@ -199,8 +230,12 @@
     </div>
   </section>
 
-  <footer>绑定完成后，日常登录只需要当前验证码。建议同时绑定一个备用 MFA 设备，防止手机丢失后被锁在账号外。</footer>
-</main>
+  <div class="notes">绑定完成后，日常登录只需要当前验证码。建议同时绑定一个备用 MFA 设备，防止手机丢失后被锁在账号外。</div>
+
+  <footer>
+    <a href="../">🧰 工具箱</a> · <a href="../apple-id/">Apple ID 格式转换</a> · <a href="../doh/">DoH 服务器大全</a>
+  </footer>
+</div>
 
 <script>
 "use strict";
